@@ -1,0 +1,110 @@
+\chapter{Methodology}\label{ch:B}
+
+\section{Introduction \& Tools}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.3]{notion_screenshot}
+    \caption{Notion web app Main page}
+    \label{fig:notion_screenshot}
+\end{figure}
+
+\subsection{Project \& Task Management}
+
+
+For managing the workflow of the project and tracking the tickets in kanban table, we used the template for agile team management in a web application called Notion (see Figure \ref{fig:notion_screenshot}). 
+
+We rapidly created teamspace, set up task tracking for each team member, and got everything ready for project management so we could start creating and delegating tasks right after we discuss the business model and processes. \cite{c7}
+
+Good thing about Notion is that it was simple and didn't need much configuration: it didn't have too many overwhelming features and integrations like Jira, Monday.com, Clickup, etc. 
+
+And at the same time it was great for it's ability for custom integrations and note-taking features, we liked its note-first flexible UX.
+
+\subsection{Development}
+
+When it comes to IDE, for the development of almost all front-end applications it is better to use VSCode, which is one of the most popular IDEs in the web development community. It is well-known for its extension system and high level of customization: community-driven set of themes, integrations for most of the programming languages and wide range of other tools that help the developer to increase the productivity for a rapid development.
+
+For the back-end we decided to use the IDE that selectively targeted the language of development, since most of the testing configuration, and data processing was going to happen in the back-end. PyCharm was ideal for us and hit all the boxes: it was highly efficient and provided many features that really helped the development process: built-in testing tool, automatic indentation, framework-targeted built-in scripts, etc.
+
+\subsection{Testing}
+
+The initial phase of our project was to create a seamless user experience (UX) by following the latest design principles. We aimed to ensure that the user interface (UI) was intuitive and user-friendly, while also incorporating elements from popular cryptocurrency trading platforms. This way, we strived to offer a UI that was visually appealing and easy to navigate, irrespective of the user's level of experience in the crypto trading world. It is pretty much important to note that in services like this, the process of onboarding should be smooth in order to attract more users.
+
+We had conducted several tests in order to evaluate our project's usability and effectiveness. This what we have done to achieve this:
+
+1. We carried out heuristic evaluations, where experts evaluated the usability of the platform by assessing its compliance with established design principles. 
+
+2. We performed user testing, where we invited individuals from our target audience to interact with the platform and provide feedback on their experience. 
+
+3. Through these tests, we have gained valuable insight into how users interact with the platform, what its weaknesses are, and areas that need improvement.
+
+4. We also performed A/B tests to determine which design elements worked best and which changes had the greatest impact on user engagement and satisfaction. 
+
+Overall, the evaluation and testing phases of the project have played an important role in ensuring that our platform is user-friendly, efficient and effective. The feedback we got from testing helped us make informed decisions to improve the user experience and provided valuable insight into the preferences and needs of our target users. This information helped us with our design decisions and ensured that our platform meets the high standards expected in the world of cryptocurrency trading.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.5]{figures/mycoin_uml.png}
+    \caption{Project Entities}
+    \label{fig:mycoin_uml}
+\end{figure}
+
+\section{System Design \& Tech stack}
+\subsection{Front-End}
+
+We used JavaScript UI Framework called Vue in the development of the front-end part of our application, because for its simplicity and declarative approach. \cite{c13} We adopted an architectural pattern for the component system and designed the UI kit in order to keep consistent style all through the application, and by doing so, resolved any issues with disparate CSS in the components. Besides that, we defined interfaces and types for the API responses using Typescript, which sped up the development process. This allowed us to work with a greater degree of accuracy and speed, and at the same time maintain the codebase much better. 
+
+\subsection{Back-End}
+
+Our application backend is based on Django, a widely used Python web framework. We decided to choose Python/Django for their simplicity and ease of use compared to other popular backend frameworks in languages like Java and PHP. \cite{c14} By using Django, we were able to streamline our development process and deploy our application more efficiently. Overall, we found Django to be a reliable and effective choice for our backend needs.
+
+\subsection{Entities}
+See Figure \ref{fig:mycoin_uml} for simplified UML Diagram set that was created for building architectural design for this project. UML Diagram illustrates how the entities of our project relate to each other. Each entity has its own attributes. The User class, for example, has key properties like email, password, name, and more, that provides descriptive details for each instance - the user, within the class. Similarly, Token class possesses significant attributes, such as identifier, coin name, coin status and etc. The relationship occurs between the user and the token, when the user includes the token in their Watchlist. This makes the token and user attributes of the Watchlist class.
+
+\section{Implementation}
+
+\subsection{Back-end}
+
+The implementation of our project was carried out in a systematic and organized manner. We started by dividing our back-end logic into two modules - the main backend and the data aggregation module. The main backend module was responsible for various functionalities such as authentication, application interface, and so on. We chose Django, a popular back-end framework for Python, for its simplicity, ease of use, and deployment capabilities.
+
+For data aggregation, we utilized a set of scripts written in Python, which were used to process dataframes and write metrics into the database at regular intervals. We used Pandas and Numpy libraries for this purpose, as they are popularly used in such interfaces. Initially, we used Flask to create a simple API for providing data to other services, but later we merged it into the main backend module.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.4]{figures/cc_coins_table.png}
+    \caption{Coins table in cryptocompare.com}
+    \label{fig:cc_coins_table}
+\end{figure}
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.4]{figures/cc_volumes.png}
+    \caption{Coin volumes in cryptocompare.com}
+    \label{fig:cc_volumes}
+\end{figure}
+
+As a data provider, we used CryptoCompare.com and its set of robust APIs that helped us to build metrics and signals in base of their cryptocoin data. We use an API key to make requests to their API and then process that data and build coin signals from that data. Then all of the outcome data is processed into data frames and insert into the database. \cite{c3}
+
+\subsection{Front-end}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.5]{frontend_structure}
+    \caption{Structure of the front-end application}
+    \label{fig:frontend_structure}
+\end{figure}
+
+
+During the front-end development process, Vue.js was chosen as the framework for our application. This decision was made based on the need to divide logic and HTML into components and to use a proper architectural pattern to consume the back-end API, aggregate data between components, maintain the state of the application, and consider SEO. 
+
+In modern front-end development, frameworks like Vue, React, and Angular are used to write code that is then compiled into chunks of JS files and minimized HTML and CSS. However, this approach can cause problems with search engine optimization (SEO) since search engines may not be able to index the site properly due to dynamic HTML elements being added by JavaScript. To overcome this issue, there are two main methods: server-side rendering (SSR) and static site generation (SSG). 
+
+Initially, we considered using Nuxt, a great framework for implementing SSR in Vue. However, we decided to use a different approach by placing a landing page on the main domain (mycoin.kz) and deploying the application itself on a subdomain (e.g. app.mycoin.kz). This approach has been used by many startups in the US and Europe and is an easy way to address SEO issues. \cite{c10}
+
+We used the layout system in Vue to build components. It was really handy because we could simply declare a component in one part of the app and then use component nesting (slots) in the file where we needed a specific layout, like the main layout, authorization layout, or application layout. Vue itself doesn't have a built-in layout feature, but developers can quickly implement it using this method.
+
+Figure \ref{fig:frontend_structure} in Figure 3.5, you can see the overall structure of the front-end components and how they're related to each other. This structure was a lifesaver for us as it kept our application organized and made coding, development, and maintenance a breeze.
+
+
