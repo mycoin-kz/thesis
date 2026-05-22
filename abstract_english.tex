@@ -6,22 +6,10 @@
     \textbf{Abstract}
 \end{center}
 
-Definition of Cryptocurrency: virtual currency which uses cryptography for security reasons and is independent of a central bank.
+A cryptocurrency is a digital, decentralized asset whose ownership and transactions are recorded on a distributed ledger and secured by cryptographic protocols. Over the last decade the asset class has expanded into a global, twenty-four-hour market in which retail participants take an unusually active role. The strong influence of social media on short-term price formation, and the abundance of competing data sources, mean that retail traders are often forced to combine several different tools to make even routine decisions.
 
-This has taken the financial world to the next step and brought new trading opportunities. Cryptocurrency trading is the rpocess of buying and selling virtual currencies through brokers or exchanges. The advantage of trading cryptocurrencies is the potential for high profits. But like any investment, it provides risks that are associated with it. Numerous traders do rely on cryptocurrency signals to make wise decisions in trading. Signals are indicators that provide some information about market trends and help traders decide when to purchase or sell a certain crypto currency. Services or individuals that create signals using various tools and analytical techniques (such as technical analysis, fundamental analysis, sentiment analysis, etc.) are called signals providers.
+This thesis describes the design, implementation, deployment, and evaluation of \textit{MyCoin.kz}, a web platform that consolidates price data, technical indicators, on-chain signals, and social engagement metrics for a curated set of cryptocurrencies into a single user interface. The platform is targeted at the Kazakhstani retail audience, where coordination of trading signals currently happens through informal messenger channels rather than dedicated software.
 
-There are many cryptocurrencies available for trading such as Bitcoin, Ethereum and Litecoin. Each token has its own characteristics and traders should consider these when deciding which currency to invest in. For example, Bitcoin is the oldest and best-known cryptocurrency, while Ethereum is known for its smart contract capabilities.
+The system is composed of three independently deployable components: a Django REST backend that exposes a JWT-protected API, a Python data pipeline that ingests data from CryptoCompare and computes classical technical indicators (SMA, EMA, RSI, MACD, MFI, MOM) using TA-Lib, and a Vue~3 single-page frontend written in TypeScript. All three components share a PostgreSQL database and are hosted on a modest virtual machine alongside a Netlify-served static bundle for the user interface.
 
-In summary, cryptocurrency trading offers many opportunities for individuals to participate in the financial world. Cryptocurrency signals allow traders to make informed decisions, potentially leading to higher profits. However, it is important to remember that trading involves risk and should be approached with caution. 
-
-% Cryptocurrency is a digital or virtual currency that uses cryptography for security and operates independently of central banks. 
-
-% It has revolutionized the world of finance and opened up new opportunities for individuals to participate in trading. Trading cryptocurrencies involves buying and selling digital currencies through an exchange or a broker. One of the benefits of trading cryptocurrencies is the potential for high returns. However, as with any investment, there are also risks involved.
-
-% To make informed trading decisions, many traders rely on cryptocurrency signals. Signals are indicators that provide insight into market trends and can help traders determine when to buy or sell a particular cryptocurrency. Signal providers use various tools and analysis techniques to create signals, including technical analysis, fundamental analysis, and sentiment analysis.
-
-% There are numerous cryptocurrencies available for trading, including Bitcoin, Ethereum, Litecoin, and Ripple. Each cryptocurrency has its own unique characteristics, and traders must consider these when deciding which ones to invest in. For example, Bitcoin is the oldest and most well-known cryptocurrency, while Ethereum is known for its smart contract capabilities.
-
-% In conclusion, cryptocurrency trading offers many opportunities for individuals to participate in the world of finance. With the help of cryptocurrency signals, traders can make informed decisions and potentially earn high returns. However, it is important to remember that trading carries risks and should be approached with caution.
-
-% \blindtext % Lorem ipsum dolor sit amet...
+The thesis covers the academic background of cryptocurrency platforms, the methodology and tooling used during development, the design of the relational schema, the rationale for each technology choice, the implementation of the backend and the data pipeline, the structure of the frontend, the test suite, and the observed performance of the deployed system. It also discusses the limitations of the platform and lists directions for future work, including a native mobile client, machine-learned signals, and personalised recommendations.

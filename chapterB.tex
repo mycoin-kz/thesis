@@ -1,110 +1,279 @@
-\chapter{Methodology}\label{ch:B}
+\chapter{Design and Methodology}\label{ch:B}
 
-\section{Introduction \& Tools}
+\section{Methodology}
+
+\subsection{Project and Task Management}
 
 \begin{figure}[h]
     \centering
     \includegraphics[scale=0.3]{notion_screenshot}
-    \caption{Notion web app Main page}
+    \caption{Notion workspace used for task management.}
     \label{fig:notion_screenshot}
 \end{figure}
 
-\subsection{Project \& Task Management}
+Project work was tracked in Notion (Figure~\ref{fig:notion_screenshot}) using an agile team template. A team workspace was set up at the beginning of the project, with one Kanban board per major workstream (backend, data pipeline, frontend, design) and a separate database for meeting notes and design decisions. Notion was chosen over more elaborate alternatives such as Jira, Monday.com, or ClickUp because it requires almost no configuration and because its note-first user experience matched the way the team actually worked: most tickets started life as a paragraph of text and only later acquired structure such as priority, assignee, and due date.
 
+The same workspace also stored architectural decision records and meeting notes, which became useful inputs for this thesis. Whenever a non-obvious design choice was made, a short note was added explaining the alternatives that had been considered and the reason for the chosen option. This artefact made it possible to recover, two years later, the reasoning behind choices that would otherwise have been impossible to reconstruct.
 
-For managing the workflow of the project and tracking the tickets in kanban table, we used the template for agile team management in a web application called Notion (see Figure \ref{fig:notion_screenshot}). 
+\subsection{Source Control and Code Review}
 
-We rapidly created teamspace, set up task tracking for each team member, and got everything ready for project management so we could start creating and delegating tasks right after we discuss the business model and processes. \cite{c7}
+Source code was hosted in a dedicated GitHub organisation (\verb|mycoin-kz|) with three repositories: \verb|backend|, \verb|front-v2|, and \verb|scrape-and-aggregate-main|. Each non-trivial change went through a pull request. While the team was active, pull requests required at least one review; during the solo maintenance phase the author continued to use pull requests as a discipline tool, both to keep an audit trail and to keep CI green.
 
-Good thing about Notion is that it was simple and didn't need much configuration: it didn't have too many overwhelming features and integrations like Jira, Monday.com, Clickup, etc. 
+\subsection{Development Environment}
 
-And at the same time it was great for it's ability for custom integrations and note-taking features, we liked its note-first flexible UX.
+\paragraph{Frontend.} Most of the frontend code was authored in Visual Studio Code with the Volar extension for Vue~3 and the official ESLint and Prettier plugins. VS Code was preferred because of its mature extension ecosystem and because its TypeScript integration is fast enough that incremental type checking does not interfere with the edit cycle.
 
-\subsection{Development}
+\paragraph{Backend.} The backend was authored in PyCharm. PyCharm's tight Django integration, its built-in test runner with coverage reporting, and its database tools made it the more productive choice for a code base that mixes ORM definitions, REST views, and integration tests. Pytest configuration lives in \verb|pytest.ini|, and tests can be executed both from the IDE and from the command line.
 
-When it comes to IDE, for the development of almost all front-end applications it is better to use VSCode, which is one of the most popular IDEs in the web development community. It is well-known for its extension system and high level of customization: community-driven set of themes, integrations for most of the programming languages and wide range of other tools that help the developer to increase the productivity for a rapid development.
+\paragraph{Data pipeline.} The data pipeline is a small Python project with simple file structure. It was developed primarily in PyCharm as well, but its scripts are also designed to be runnable as plain Python modules from a cron job on the production virtual machine.
 
-For the back-end we decided to use the IDE that selectively targeted the language of development, since most of the testing configuration, and data processing was going to happen in the back-end. PyCharm was ideal for us and hit all the boxes: it was highly efficient and provided many features that really helped the development process: built-in testing tool, automatic indentation, framework-targeted built-in scripts, etc.
+\subsection{Testing Methodology}
 
-\subsection{Testing}
+The team applied three complementary kinds of testing during development.
 
-The initial phase of our project was to create a seamless user experience (UX) by following the latest design principles. We aimed to ensure that the user interface (UI) was intuitive and user-friendly, while also incorporating elements from popular cryptocurrency trading platforms. This way, we strived to offer a UI that was visually appealing and easy to navigate, irrespective of the user's level of experience in the crypto trading world. It is pretty much important to note that in services like this, the process of onboarding should be smooth in order to attract more users.
+\begin{enumerate}
+    \item \textbf{Heuristic evaluation.} Several rounds of heuristic evaluation were performed by team members against a checklist derived from Nielsen's classical heuristics, focusing on visibility of system status, consistency, and error prevention.
+    \item \textbf{User testing.} A small group of users from the target audience (mostly local retail traders) was asked to perform a fixed set of tasks on the platform, including finding a specific coin, adding it to the watchlist, and interpreting its signals. Sessions were observed and the resulting notes informed the next iteration of the design.
+    \item \textbf{A/B testing.} On the most important screens the team rolled out small variants of layout and copy, and observed which version produced longer sessions and a higher rate of successful watchlist additions. The mechanism was deliberately lightweight, because the goal was directional insight rather than statistical certainty.
+\end{enumerate}
 
-We had conducted several tests in order to evaluate our project's usability and effectiveness. This what we have done to achieve this:
+User feedback was the primary driver of redesigns. It directly influenced decisions such as moving the watchlist link to the top of the navigation, restating signal sentiment in plain language above the numeric values, and reducing the number of indicators shown on the feed page.
 
-1. We carried out heuristic evaluations, where experts evaluated the usability of the platform by assessing its compliance with established design principles. 
+\section{Design}
 
-2. We performed user testing, where we invited individuals from our target audience to interact with the platform and provide feedback on their experience. 
-
-3. Through these tests, we have gained valuable insight into how users interact with the platform, what its weaknesses are, and areas that need improvement.
-
-4. We also performed A/B tests to determine which design elements worked best and which changes had the greatest impact on user engagement and satisfaction. 
-
-Overall, the evaluation and testing phases of the project have played an important role in ensuring that our platform is user-friendly, efficient and effective. The feedback we got from testing helped us make informed decisions to improve the user experience and provided valuable insight into the preferences and needs of our target users. This information helped us with our design decisions and ensured that our platform meets the high standards expected in the world of cryptocurrency trading.
-
+\subsection{High-Level Architecture}
 
 \begin{figure}[h]
     \centering
     \includegraphics[scale=0.5]{figures/mycoin_uml.png}
-    \caption{Project Entities}
+    \caption{Simplified entity diagram of the MyCoin.kz database.}
     \label{fig:mycoin_uml}
 \end{figure}
 
-\section{System Design \& Tech stack}
-\subsection{Front-End}
+The system is composed of three loosely coupled components: a Vue~3 frontend, a Django REST backend, and a Python data pipeline. They share a single PostgreSQL database~\cite{c25}. The diagram in Figure~\ref{fig:mycoin_uml} shows the main entities; the data pipeline is described separately in the implementation section because it has its own concerns.
 
-We used JavaScript UI Framework called Vue in the development of the front-end part of our application, because for its simplicity and declarative approach. \cite{c13} We adopted an architectural pattern for the component system and designed the UI kit in order to keep consistent style all through the application, and by doing so, resolved any issues with disparate CSS in the components. Besides that, we defined interfaces and types for the API responses using Typescript, which sped up the development process. This allowed us to work with a greater degree of accuracy and speed, and at the same time maintain the codebase much better. 
+The decision to keep these three components separate was driven by their different operational characteristics. The frontend is stateless, can be deployed as a bundle of static files behind a CDN, and is therefore the cheapest part of the stack to scale. The backend is request-response oriented, latency-sensitive, and must remain responsive during normal traffic. The data pipeline is the opposite: it is throughput-oriented, runs in batches, and can tolerate occasional restarts as long as it eventually catches up. Bundling all three into a single process would have required choosing one set of trade-offs and applying it everywhere, which would have hurt at least one of the components.
 
-\subsection{Back-End}
+\subsection{Data Model}
 
-Our application backend is based on Django, a widely used Python web framework. We decided to choose Python/Django for their simplicity and ease of use compared to other popular backend frameworks in languages like Java and PHP. \cite{c14} By using Django, we were able to streamline our development process and deploy our application more efficiently. Overall, we found Django to be a reliable and effective choice for our backend needs.
+The database schema is centered on the \verb|Token| entity, which represents a tradable cryptocurrency. Every other entity either describes one aspect of a token (price history, technical indicators, social metrics) or links a token to a user (watchlist).
 
-\subsection{Entities}
-See Figure \ref{fig:mycoin_uml} for simplified UML Diagram set that was created for building architectural design for this project. UML Diagram illustrates how the entities of our project relate to each other. Each entity has its own attributes. The User class, for example, has key properties like email, password, name, and more, that provides descriptive details for each instance - the user, within the class. Similarly, Token class possesses significant attributes, such as identifier, coin name, coin status and etc. The relationship occurs between the user and the token, when the user includes the token in their Watchlist. This makes the token and user attributes of the Watchlist class.
+\subsubsection{Token}
+
+The \verb|Token| table is keyed by \verb|cryptocompare_id|. In addition to the identifier, it stores the symbol, coin name, full name, an image URL, and a launch date, all sourced from CryptoCompare~\cite{c23}. A \verb|coin_status| flag controls whether the data pipeline should fetch data for the coin on the next run. This flag is the only feature flag in the system; it lets operators enable or disable coins without redeploying any code.
+
+The same table also holds aggregated columns that are denormalised for read performance: \verb|codrepo_perc|, \verb|fb_perc|, \verb|reddit_perc|, \verb|twitter_perc| (percentile scores of the corresponding social metric across the population of tracked coins), \verb|total_perc| (the average of those four percentiles), and counters \verb|bullish|, \verb|neutral|, \verb|bearish| that summarise the current sentiment of the signal stack.
+
+\subsubsection{User and Watchlist}
+
+The \verb|User| entity is a custom Django user model (\verb|auth_module.User|) that uses email as the unique username field. It stores both first name, last name, and a separate \verb|name| field used for display, as well as an optional profile picture. The custom user model is registered in \verb|api/settings.py| via \verb|AUTH_USER_MODEL|.
+
+The \verb|Watchlist| entity is a thin relation between a user and a token symbol. Although the table has only two relevant columns plus the primary key, it is enforced as unique per \verb|(user, token)| pair through a database constraint. This guarantees that a user cannot add the same coin twice, even if a race in the frontend submits two parallel requests.
+
+\subsubsection{OHLCV and Time Series}
+
+\verb|TokenOHLCV| stores the price history. It is currently a denormalised representation that pairs every coin with its most recent candle, but the underlying pipeline table \verb|cryptocompare_daily_ohlcv| retains historical candles for indicator computation. This split exists because the application-facing schema and the analytical schema have different lifetimes: the application table is rewritten regularly, while the analytical table is append-only.
+
+\subsubsection{Social Sources}
+
+Four entities mirror the structure of CryptoCompare's social data response: \verb|TwitterData|, \verb|RedditData|, \verb|FacebookData|, and \verb|CodrepoData|. Each is linked one-to-one to a token through a \verb|OneToOneField| and stores the metrics that are relevant for the corresponding source (followers, statuses, subscribers, comments per hour, forks, contributors, and so on). All four entities have sensible defaults so that the application does not crash when CryptoCompare returns an incomplete payload for a newly added coin.
+
+\subsubsection{Technical Indicators}
+
+\verb|TechIndicators| stores the latest computed values of SMA10, SMA50, EMA10, EMA50, RSI10, RSI50, MACD line and signal, MFI14, and MOM10, plus a sentiment label per indicator. Sentiments are constrained at the model level to the literals \verb|bullish|, \verb|bearish|, and \verb|neutral|. Storing both the raw value and a discrete sentiment label simplifies the frontend (which can render a colour-coded badge directly) and the cross-cutting aggregation that produces the per-coin \verb|bullish|, \verb|neutral|, \verb|bearish| counters.
+
+\subsection{Technology Choices and Rationale}
+
+\subsubsection{Frontend: Vue 3 + TypeScript + Pinia}
+
+The frontend uses Vue~3 with the Composition API, TypeScript, Pinia for state management, and Vite as the build tool~\cite{c13}. The original team had built the application in Vue~2 with the Options API and Vuex; the migration to Vue~3 was completed by the author during the maintenance phase, primarily because Vue~3 has substantially better TypeScript ergonomics and because Pinia is significantly simpler to reason about than Vuex.
+
+TypeScript is used throughout. API responses are typed using interfaces that mirror the Django REST serialisers, which catches a non-trivial number of bugs before they reach the browser. A small custom helper layer wraps Axios to inject the JWT bearer token and to refresh it transparently when it expires.
+
+The component model is layered. Reusable primitives live under \verb|components/UI|; domain-specific cards such as \verb|TokenSummary| and \verb|TradingSignals| live in their own folders. Pages composed of these components live under \verb|pages/|, and the layout shells live under \verb|layouts/|. The router (\verb|src/router.ts|) maps paths such as \verb|/feed|, \verb|/explore|, \verb|/watchlist|, \verb|/profile|, and \verb|/explore/:id| to those pages and applies an authentication guard so that unauthenticated users are redirected to the login screen.
+
+\subsubsection{Backend: Django REST Framework}
+
+The backend uses Django~4.1 with Django REST Framework~\cite{c14}, JWT authentication through djangorestframework-simplejwt~\cite{c18}, dj-rest-auth for the higher-level registration and password flows, and django-allauth for the federated providers. The choice of Django was driven by the maturity of its ORM, its mature admin interface (which the operations team relies on to enable or disable coins), and the abundance of high-quality packages that solve auxiliary concerns out of the box.
+
+The code is organised into two Django apps. \verb|auth_module| owns the user model, the custom registration view, the OAuth flows for Google, Facebook, and Twitter, and the JWT helpers. \verb|main_module| owns the domain logic: the \verb|Token|, \verb|Watchlist|, OHLCV, social, and technical indicator models, the REST views, and the service layer.
+
+The service layer (\verb|main_module/services/|) deserves a separate mention. Rather than putting business logic inside views or models, both \verb|TokenService| and \verb|WatchlistService| are class-based service classes with explicit, type-annotated methods. They centralise caching through Django's cache framework, throw domain-specific exceptions (\verb|TokenNotFoundError|, \verb|TokenServiceException|), and keep the views thin enough to be reviewed at a glance. This design follows the layered architecture recommendations from Sommerville's textbook on software engineering~\cite{c22}.
+
+\subsubsection{Data Pipeline: Python with pandas and TA-Lib}
+
+The data pipeline is a small Python project that lives outside the Django code base. It is composed of independent pipelines (\verb|pipelines/cc_get_daily_ohlcv.py|, \verb|pipelines/cc_get_social_data.py|, \verb|pipelines/cc_get_trading_signals.py|, \verb|pipelines/calculate_technical_indicators.py|) and aggregation scripts (\verb|api_aggregations/aggregate_for_api_data.py|, \verb|aggregate_for_api_summary.py|, \verb|aggregate_for_api_signals.py|).
+
+The pipeline relies on pandas for tabular manipulation~\cite{c20}, TA-Lib for the actual indicator math~\cite{c24}, psycopg2 for PostgreSQL access~\cite{c25}, and the standard \verb|requests| library for HTTP. Each pipeline is responsible for one extraction, one transformation, and one load, in the classical ETL pattern.
+
+\subsubsection{REST API Style}
+
+The REST API follows the principles laid out in Fielding's dissertation~\cite{c21}. Resource URLs are nouns (\verb|/watchlist/|, \verb|/tokens/|, \verb|/token/<id>/summary/|, \verb|/token/<id>/full/|), HTTP verbs select the operation, and the API returns JSON exclusively. Authentication is via JWT bearer tokens carried in the \verb|Authorization| header; the same tokens are also stored as HTTP-only cookies for browser flows, with \verb|SameSite=None| and \verb|Secure| flags as required by modern browsers when cookies are used across subdomains.
+
+\subsection{Deployment Topology}
+
+The frontend is built into a bundle of static files and deployed to Netlify, which provides CDN distribution and automatic HTTPS certificates. The backend and the data pipeline share a virtual machine on DigitalOcean (a small droplet running Ubuntu) together with the PostgreSQL database. The choice of a single virtual machine reflects the operational reality of an undergraduate project: with the current user base, a single small droplet is cheaper than any managed alternative and is more than enough.
+
+The data pipeline runs as a cron job that invokes \verb|main.py| in the \verb|scrape-and-aggregate-main| repository. The script imports each pipeline module sequentially and uses Telegram notifications to report progress and errors. Failure of one pipeline does not block the next; instead, each pipeline runs inside its own \verb|try/except| block and sends a dedicated message in case of failure.
 
 \section{Implementation}
 
-\subsection{Back-end}
+\subsection{Backend Implementation}
 
-The implementation of our project was carried out in a systematic and organized manner. We started by dividing our back-end logic into two modules - the main backend and the data aggregation module. The main backend module was responsible for various functionalities such as authentication, application interface, and so on. We chose Django, a popular back-end framework for Python, for its simplicity, ease of use, and deployment capabilities.
+\subsubsection{Project Layout}
 
-For data aggregation, we utilized a set of scripts written in Python, which were used to process dataframes and write metrics into the database at regular intervals. We used Pandas and Numpy libraries for this purpose, as they are popularly used in such interfaces. Initially, we used Flask to create a simple API for providing data to other services, but later we merged it into the main backend module.
+The backend lives in the \verb|backend/| repository. The top-level Django project is \verb|api/|, with \verb|settings.py| as the entry point and \verb|urls.py| as the router. Two Django applications are installed in addition to the standard set: \verb|auth_module| (custom user, login flows) and \verb|main_module| (domain logic).
+
+A simplified directory tree of the backend is shown below.
+
+\begin{verbatim}
+backend/
+  api/                  # Django project (settings, urls, wsgi)
+  auth_module/          # User model, OAuth flows, JWT helpers
+    models.py
+    views.py
+    serializers.py
+    urls.py
+  main_module/          # Tokens, watchlist, signals
+    models.py
+    serializers.py
+    views.py
+    urls.py
+    services/
+      token_service.py
+      watchlist_service.py
+    data_processing/
+    tests/
+  manage.py
+  requirements.txt
+\end{verbatim}
+
+\subsubsection{Settings and Security}
+
+The Django settings file (\verb|api/settings.py|) reads secrets from environment variables through \verb|python-decouple|. The relevant security features are configured as follows. JWT cookies are marked \verb|HttpOnly|, \verb|Secure|, and \verb|SameSite=None|, which is the combination required by modern browsers when authentication cookies are shared between the frontend and backend subdomains. CSRF cookies follow the same configuration. The access token has a 60-minute lifetime, the refresh token a 24-hour lifetime, and blacklisting is enabled both for access and for refresh tokens so that a logout actually invalidates the token~\cite{c18}.
+
+The \verb|REST_FRAMEWORK| configuration uses \verb|JWTAuthentication| as the default authentication class and \verb|IsAuthenticated| as the default permission class. Endpoints that should be public override these defaults explicitly with \verb|@authentication_classes([])| and \verb|@permission_classes([])|, which makes the intent of each endpoint obvious from its decorators.
+
+\subsubsection{Custom User Model}
+
+The user model lives in \verb|auth_module/models.py|. It inherits from \verb|AbstractBaseUser| and \verb|PermissionsMixin|, uses email as the unique username, and keeps both first/last name and a separate \verb|name| field for display purposes. A custom \verb|UserManager| provides \verb|create_user| and \verb|create_superuser| helpers. Profile pictures are stored as \verb|FileField| with an extension validator that rejects file types other than JPEG and PNG. The model is registered with Django through \verb|AUTH_USER_MODEL = "auth_module.User"| in \verb|settings.py|.
+
+\subsubsection{Authentication Flows}
+
+Two complementary authentication mechanisms are supported.
+
+\paragraph{Local registration and login.} Users can register through \verb|/auth/register|. The \verb|RegisterView| validates the payload using both a registration serializer and a user serializer and then persists the user. Login uses the standard dj-rest-auth endpoint, which returns a JWT pair. Logout invalidates the refresh token through the blacklist mechanism (\verb|RefreshToken(...).blacklist()|).
+
+\paragraph{Federated login.} Federated login is implemented in \verb|GoogleLoginAdapter| (\verb|auth_module/views.py|). It exposes a single \verb|POST /auth/google/| endpoint that handles both the web flow (authorization code) and the mobile flow (ID token). For the web flow, the endpoint exchanges the authorization code for an access token at \verb|https://oauth2.googleapis.com/token|, then verifies the resulting ID token using Google's \verb|tokeninfo| endpoint, and finally checks that the audience matches the configured client id. For the mobile flow, the same verification is performed directly on the supplied ID token. Either path ends in a common \verb|_handle_successful_auth| method that produces the application's own JWT pair. Facebook and Twitter login are wired in through \verb|FacebookLogin| and \verb|TwitterLogin|, both subclasses of \verb|SocialLoginView| from dj-rest-auth.
+
+\subsubsection{REST Views and Service Layer}
+
+The main domain endpoints live in \verb|main_module/views.py|. They are deliberately thin: each view extracts the parameters, calls the corresponding service method, and translates exceptions into HTTP responses through a small \verb|error_response| helper.
+
+\begin{itemize}
+    \item \verb|GET /| --- health check.
+    \item \verb|GET, POST /watchlist/| --- read or extend the authenticated user's watchlist.
+    \item \verb|DELETE /watchlist/<token_id>/| --- remove a token from the watchlist.
+    \item \verb|GET /token/<token_id>/summary/| --- public summary view of one coin.
+    \item \verb|GET /token/<token_id>/full/| --- public full data view of one coin, including all social and technical indicator data.
+    \item \verb|GET /tokens/| --- list of all tokens, with optional filters on \verb|min_total_perc| and \verb|sentiment|.
+\end{itemize}
+
+The service layer encapsulates all queries, all caching, and all input validation. \verb|TokenService| uses Django's cache framework with a five-minute TTL to serve repeated reads of the same coin, raises \verb|TokenNotFoundError| when a token does not exist, and \verb|TokenServiceException| as a generic envelope for unexpected failures. \verb|WatchlistService| uses an \verb|IntegrityError| swallow pattern to make the ``add to watchlist'' endpoint idempotent: if the same token is added twice, the second call silently returns the existing watchlist. This separation makes both unit testing and review substantially easier, because the boundaries of a single class of behaviour are small and well defined~\cite{c22}.
+
+\subsubsection{Caching}
+
+Token data is cached for five minutes at the service layer. This was chosen as a compromise between three forces: pipeline runs only refresh the underlying data once a day, so a longer TTL would be acceptable from a freshness perspective; user sessions, however, want to see their actions reflected immediately, so a TTL of several hours would feel broken; and the database, while modest, can handle the read load even without caching for the current user base, which means that the cache is not strictly required for correctness. Five minutes hides the majority of read latency from active users while still letting watchlist mutations propagate quickly enough.
+
+\subsection{Data Aggregation Pipeline}
+
+\subsubsection{Pipeline Layout and Scheduling}
+
+The data pipeline lives in the \verb|scrape-and-aggregate-main| repository. Its top-level entry point is \verb|main.py|, which runs every pipeline stage in sequence inside a \verb|try/except| block and sends a Telegram message for each stage. The pipeline is invoked once a day by a cron job on the production droplet; the social data stage, which is expensive on the CryptoCompare quota, runs only once a week (Wednesdays, selected through \verb|date.today().weekday() == 2|).
+
+The stages are the following.
+
+\begin{enumerate}
+    \item \verb|pipelines/cc_get_trading_signals.py| --- fetch IntoTheBlock signals.
+    \item \verb|pipelines/cc_get_social_data.py| --- fetch social data (weekly).
+    \item \verb|pipelines/cc_get_daily_ohlcv.py| --- fetch daily OHLCV candles.
+    \item \verb|pipelines/calculate_technical_indicators.py| --- compute SMA, EMA, RSI, MACD, MFI, MOM.
+    \item \verb|api_aggregations/aggregate_for_api_data.py| --- combine all per-coin data into one row.
+    \item \verb|api_aggregations/aggregate_for_api_summary.py| --- compute percentile and bull/bear counts.
+    \item \verb|api_aggregations/aggregate_for_api_signals.py| --- pivot trading signals into wide format.
+\end{enumerate}
+
+The order matters: technical indicators must be computed after OHLCV is updated, and aggregations must run after both raw data stages are complete.
+
+\subsubsection{Source: CryptoCompare}
 
 \begin{figure}[h]
     \centering
     \includegraphics[scale=0.4]{figures/cc_coins_table.png}
-    \caption{Coins table in cryptocompare.com}
+    \caption{Coins table on cryptocompare.com.}
     \label{fig:cc_coins_table}
 \end{figure}
-
 
 \begin{figure}[h]
     \centering
     \includegraphics[scale=0.4]{figures/cc_volumes.png}
-    \caption{Coin volumes in cryptocompare.com}
+    \caption{Coin volumes view on cryptocompare.com.}
     \label{fig:cc_volumes}
 \end{figure}
 
-As a data provider, we used CryptoCompare.com and its set of robust APIs that helped us to build metrics and signals in base of their cryptocoin data. We use an API key to make requests to their API and then process that data and build coin signals from that data. Then all of the outcome data is processed into data frames and insert into the database. \cite{c3}
+CryptoCompare~\cite{c23} was selected as the primary data source for three reasons. First, it exposes a unified API across price, social, and on-chain signals, which removes the need to integrate three different providers. Second, its free tier is generous enough for an undergraduate project. Third, its identifier system (\verb|cryptocompare_id|) is stable across changes in symbol or name, which matters for a relational schema that uses it as the primary key.
 
-\subsection{Front-end}
+The pipeline pages through the list of active tokens (\verb|SELECT cryptocompare_id, cryptocompare_symbol, cryptocompare_fullname FROM tokenslist WHERE coin_status = 1|), then issues one HTTP request per coin per signal family. API keys are read from environment variables; the pipeline crashes early with a clear error if \verb|CC_API_KEY| is missing, rather than silently emitting empty rows.
+
+\subsubsection{Technical Indicator Computation}
+
+Technical indicators are computed in \verb|calculate_technical_indicators.py| using TA-Lib~\cite{c24}. For every coin the script reads the last fifty-five days of OHLCV from \verb|cryptocompare_daily_ohlcv|, computes MOM10, RSI10, RSI50, SMA10, SMA50, EMA10, EMA50, the MACD line and signal, and MFI14, and derives a discrete sentiment label for each indicator:
+
+\begin{itemize}
+    \item \textbf{MOM10:} bullish if positive, bearish if negative, neutral if zero.
+    \item \textbf{RSI10, RSI50, MFI14:} bearish below 30, bullish above 70, neutral otherwise.
+    \item \textbf{SMA, EMA, MACD:} bullish if the short-period line is above the long-period line, bearish otherwise, neutral on equality.
+\end{itemize}
+
+The fifty-five-day window was chosen so that the longest indicator window in use (RSI50, fifty closes) has enough history to produce a value on the most recent candle. Only the most recent row is persisted, because the application currently only needs the latest signal; the underlying OHLCV table retains the full history for future use.
+
+\subsubsection{Aggregation for the API}
+
+\verb|aggregate_for_api_data.py| merges the most recent value of each social data table, each signal, and each indicator with the active-tokens list, packs the per-source columns into JSON, and rewrites the \verb|public.api_response| table that the backend reads from. Every social source goes through a percentile transformation in \verb|aggregate_for_api_summary.py| using \verb|scipy.stats.percentileofscore|, so that the absolute count of Twitter followers is comparable across coins of vastly different sizes. The final \verb|total_perc| is the mean of the four percentiles.
+
+The aggregation deletes the target tables and rewrites them on every run. This choice trades a small amount of write amplification for a much simpler reasoning model: the application-facing tables are always the result of one specific pipeline run, and any inconsistency between them and the pipeline tables can be resolved by re-running the corresponding aggregation.
+
+\subsubsection{Operational Visibility}
+
+The pipeline reports its progress through Telegram. Every stage sends a ``started'' message, and a ``failed'' message with the exception text if anything goes wrong. The Telegram helper (\verb|internal_tools/helpers.py|) is intentionally small, so that it cannot become a source of cascading failures. In addition, each stage prints a short summary line with the number of tokens processed and the size of the resulting dataframe, which is useful when debugging from the cron log.
+
+\subsection{Frontend Implementation}
 
 \begin{figure}[h]
     \centering
     \includegraphics[scale=0.5]{frontend_structure}
-    \caption{Structure of the front-end application}
+    \caption{Structure of the frontend application.}
     \label{fig:frontend_structure}
 \end{figure}
 
+\subsubsection{Stack and Entry Point}
 
-During the front-end development process, Vue.js was chosen as the framework for our application. This decision was made based on the need to divide logic and HTML into components and to use a proper architectural pattern to consume the back-end API, aggregate data between components, maintain the state of the application, and consider SEO. 
+The frontend is a Vue~3 single-page application written in TypeScript and built with Vite. The entry point \verb|src/main.ts| installs Pinia, vue-router, ApexCharts, the notifications library, a small click-outside directive, and registers two global layout components (\verb|AuthLayout| and \verb|MainLayout|) and a small \verb|Icons| component. The router (\verb|src/router.ts|) defines the application pages: \verb|/feed|, \verb|/explore|, \verb|/watchlist|, \verb|/portfolio|, \verb|/profile|, \verb|/explore/:id| (the per-coin summary), and the authentication routes \verb|/login|, \verb|/logout|, \verb|/register|, \verb|/reset_pass|, and \verb|/google|. Every protected route is guarded by a \verb|beforeEach| handler that redirects to \verb|/login| if the Pinia auth store reports an unauthenticated session.
 
-In modern front-end development, frameworks like Vue, React, and Angular are used to write code that is then compiled into chunks of JS files and minimized HTML and CSS. However, this approach can cause problems with search engine optimization (SEO) since search engines may not be able to index the site properly due to dynamic HTML elements being added by JavaScript. To overcome this issue, there are two main methods: server-side rendering (SSR) and static site generation (SSG). 
+\subsubsection{Component Library}
 
-Initially, we considered using Nuxt, a great framework for implementing SSR in Vue. However, we decided to use a different approach by placing a landing page on the main domain (mycoin.kz) and deploying the application itself on a subdomain (e.g. app.mycoin.kz). This approach has been used by many startups in the US and Europe and is an easy way to address SEO issues. \cite{c10}
+Components are grouped under \verb|src/components/| into four families: generic UI primitives, authentication forms, domain-specific cards (\verb|TokenSummary|, \verb|TradingSignals|, \verb|SocialMediaQuality|), icons, and high-level layout pieces (\verb|Header|, \verb|Sidebar|, \verb|TableGrid|). The motivation for these boundaries is that the per-domain components are the ones most likely to change with the product, while the UI primitives are the ones most likely to be reused.
 
-We used the layout system in Vue to build components. It was really handy because we could simply declare a component in one part of the app and then use component nesting (slots) in the file where we needed a specific layout, like the main layout, authorization layout, or application layout. Vue itself doesn't have a built-in layout feature, but developers can quickly implement it using this method.
+\subsubsection{State Management}
 
-Figure \ref{fig:frontend_structure} in Figure 3.5, you can see the overall structure of the front-end components and how they're related to each other. This structure was a lifesaver for us as it kept our application organized and made coding, development, and maintenance a breeze.
+State is managed through Pinia. The auth store (\verb|store/auth/token.ts|) owns the JWT pair, the user profile, and the helpers that persist tokens to cookies. Domain stores hold the catalogue of tokens, the watchlist, and the per-coin signal data. The application takes a deliberate shortcut for the per-coin full data: it caches the last response under \verb|fulldata.json|-style JSON files in the store folder. This was acceptable at the scale of an undergraduate diploma, but is one of the items listed for future work in the conclusion.
 
+\subsubsection{Server-Side Rendering Considerations}
 
+The team initially considered Nuxt~3 to obtain server side rendering for free. After weighing the deployment complexity of Nuxt against the SEO needs of MyCoin.kz, the team decided to keep a plain Vue~3 application served as static files from Netlify and to use a separate landing page on the apex domain (\verb|mycoin.kz|) for content that needs to be crawled. The application itself lives on a subdomain (\verb|app.mycoin.kz|). This is a pattern frequently used by startups in the United States and in Europe; it is simple to deploy and removes the need to maintain a separate Node server for SSR.
+
+\subsection{Test Suite}
+
+The backend ships with a pytest-based test suite (\verb|main_module/tests/|, \verb|auth_module/tests.py|). Tests are grouped into two files: \verb|test_services.py| covers the service layer (token caching, watchlist mutation, sentiment filtering), and \verb|test_views.py| covers the REST views (authentication errors, response shape, status codes). Tests are run through \verb|pytest|, configured through \verb|pytest.ini|, and coverage is collected with \verb|pytest-cov|. The coverage database (\verb|.coverage|) is generated during continuous integration but is intentionally not committed.
+
+The frontend uses Vitest for unit tests of helpers and components. The test setup is configured through \verb|vitest.config.ts| and uses jsdom as the test environment, which is sufficient for the component tests written so far. The combination of automated tests, user testing, and continuous deployment makes regressions visible quickly: a broken endpoint either fails its pytest case before deployment or, if it slips through, is reported through Telegram by the data pipeline (which exercises the most critical paths from outside).

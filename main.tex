@@ -1,9 +1,10 @@
 \documentclass[a4paper,14pt]{extreport}
 
 % packages to support Cyrillic fonts, needed to write abstracts
-\usepackage[T2A]{fontenc} 
-\usepackage[utf8]{inputenc} 
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[russian,english]{babel}
+\usepackage{lmodern}
 \usepackage{csquotes}
 
 % usual packages
@@ -12,7 +13,9 @@
 \usepackage{graphicx} % to add figures
 \graphicspath{{figures/}}
 
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref} % to add clickable contents menu
+\hypersetup{breaklinks=true}
 
 \usepackage[style=numeric,sorting=none]{biblatex}
 \addbibresource{bibliography.bib}
@@ -21,10 +24,8 @@
 
 % the following three definitions are to be changed by student
 \def\myauthor{Rassul Bessimbekov} % author
-\def\mycoach{Magzhan Kairanbayev} % coach, adviser etc.
-\def\mytitle{A Platform for Cryptocurrency signals tracking} % title
-%\def\mydegree{Bachelor in Computer Systems and Software}
-%\def\mydegreecode{5B070400}
+\def\mysupervisor{Orynbekova K.} % supervisor
+\def\mytitle{A Platform for Cryptocurrency Signals Tracking} % title
 \def\mydegree{Bachelor in Computer Science}
 \def\mydegreecode{6B06102}
 
@@ -45,12 +46,12 @@
     \input{introduction}
     \input{chapterA}
     \input{chapterB}
-    % \input{chapterC}
+    \input{chapterC}
     \input{conclusion}
     \printbibliography[heading=bibintoc,title={References}]
     \appendix
     \input{appendixA}
-    % \input{appendixB}
+    \input{appendixB}
 
    
 \end{document}

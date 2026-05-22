@@ -1,41 +1,57 @@
 \chapter{Introduction}\label{ch:intro}
-%these sections are optional, up-to the author
+
 \section{Problem Background}
 
+What began as a niche cryptographic experiment in the original Bitcoin whitepaper \cite{c3} has turned into a global asset class, with daily trading volumes that now surpass those of many traditional securities markets~\cite{c4, c11}. Alongside that growth, the ecosystem of exchanges, wallets, and analytical services has expanded in step. Yet for all the tools available, retail traders keep raising the same complaint: information is scattered across too many sources, presented in inconsistent formats, and often arrives too late to be useful for short term decisions~\cite{c5}.
 
-It is a well known fact that cryptocurrency is one of the most popular types of investment these days. Due to the growing popularity of the cryptocurrency, the number of the cryptocurrency platforms is also growing. These platforms differ from each other in various unique features and functions. However the, the irrelevance, unreliability and even non-availability of various data on cryptocurrency market still remains a big problem. Unfortunaly, most of the existing platforms have the same problems. \cite{c4} 
-
-After conducting some researches, we noticed that in the whole market there is a considerable number of platforms that share signals of various cryptocurrencies. But such platforms are almost absent in the Kazakhstan market, which could become more convenient for our investors to use, with a convenient and understandable interface. Most providers in our market work on various platforms, in particular, they use social networks and instant messengers such as telegram, twitter, and so on. The main problem in such cases is that the received data, signals are not centralized in one convenient platform. It would be much better to receive signals from one convenient application than to receive them from different channels in instant messengers. And also it is not possible to keep track of the cryptocurrency changement in those messengers. \cite{c5}
-
-\section{Objectives}
+Kazakhstan's market makes this fragmentation especially visible. A sizeable share of local cryptocurrency activity never touches a dedicated platform at all; instead, signals, market commentary, and rumours circulate through Telegram channels, Twitter threads, and informal group chats. Those channels can be useful, but they suffer from three structural weaknesses that motivated this work~\cite{c2}:
 
 \begin{itemize}
-
-    \item Developing a cryptocurrency application that allows users to get relevant data on the price, volume of trade and price volatility of various crypto coins.
-    
-    \item Implementing a user-friendly interface, that simplifies the navigation and information search on the application. 
-
-    \item Creating a watchlist feature where users can monitor the price changement of the desirable coin.
-
-    \item Providing users with a secure login process by allowing them to authorize with Google or Facebook.
-
-    \item Build a revenue model that can support application development and operations over the long term by applying subscriptions, advertising, etc. 
-
-    \item Providing good customer support so users can easily get the information they need.
-
-    \item Keep track of the user's feedback to make improvements to the application.
-
+    \item Signals lack structure. The same idea might appear as a screenshot, a voice message, or a block of plain text, which makes it effectively impossible to compare providers side by side or to verify anyone's track record.
+    \item There is no real persistence layer. A trader who joined a channel two weeks ago has no practical way to go back and inspect what was advised earlier, who said it, and how it played out.
+    \item Visual aggregation is almost nonexistent. A typical user ends up stitching together numbers from CoinMarketCap, news from Twitter, and chart screenshots from Binance into a mental picture they hold entirely in their own head.
 \end{itemize}
+
+This thesis presents \textit{MyCoin.kz}, a platform built specifically around these problems. It pulls price history, technical indicators, and social engagement metrics for a curated set of cryptocurrencies into a single web application aimed at Russian and Kazakh speaking users. The architecture is split, by design, into three independently deployable parts: a Django backend, a Vue~3 single page application, and a Python data pipeline that periodically scrapes external APIs and rewrites the aggregated state into a PostgreSQL database~\cite{c14, c13}.
+
+\section{Aims and Objectives}
+
+The overall aim of this work is to ship a working, publicly accessible, signal-aware cryptocurrency platform aimed at the Central Asian retail audience, and to document its design and implementation in enough detail that the system could be reproduced, extended, or critically evaluated by another engineer. Cryptocurrency markets compress a wide set of problems studied in software engineering, distributed systems, and data engineering into a single domain~\cite{c22}: a single code base has to deal with rate limited external APIs, time series data of uneven quality, authentication flows that cross multiple identity providers, and a user interface that has to update close to real time. Building this kind of system end to end is therefore a useful exercise for a graduate of the 6B06102 Computer Science program, and the work was carried out in cooperation with active retail traders in Kazakhstan, so that design decisions were shaped by real user feedback rather than coming purely from the literature.
+
+The overarching aim breaks down into several more concrete objectives:
+
+\begin{itemize}
+    \item \textbf{Aggregated market view.} Give users a single page that shows prices, twenty-four hour changes, and aggregated sentiment scores across a curated list of coins.
+
+    \item \textbf{Per-coin deep dive.} For every tracked coin, offer a dedicated page that surfaces technical indicators (SMA, EMA, RSI, MACD, MOM, MFI), externally computed signals (in/out variation, large transaction variation, address net growth, holder concentration variation), and social signals pulled from Twitter, Reddit, Facebook, and source code repositories.
+
+    \item \textbf{User-friendly interface.} Design a navigation model and component library that makes comparing several coins straightforward, even for users with no trading background.
+
+    \item \textbf{Personal watchlist.} Let authenticated users keep a personal watchlist of coins they want to track over time.
+
+    \item \textbf{Streamlined login.} Offer both email/password authentication and federated login through Google~\cite{c19}, Facebook, and Twitter, so that signing up does not become a barrier to use.
+
+    \item \textbf{Sustainable operational model.} Shape the data pipeline and database schema so the platform can run on a modest virtual machine, with total running cost low enough that a small subscription or advertising scheme could realistically cover it later on.
+
+    \item \textbf{Stable feedback channel.} Wire up internal observability through Telegram notifications about pipeline runs, and keep a feedback path open through a standard support email.
+\end{itemize}
+
+The scope of the platform is deliberately limited. It is not a brokerage and does not execute trades. It does not custody assets and has no wallet feature. It does not generate proprietary machine learning signals; instead, it leans on classical technical indicators~\cite{c15, c16} and on third-party signals from the CryptoCompare service~\cite{c23}. These boundaries were drawn to keep the project within the scope of an undergraduate diploma and to keep the regulatory surface as small as possible. On coverage, the platform tracks a short, curated list of coins rather than the full universe of thousands of listings; coins are switched on through a database flag (\verb|coin_status|), so additional assets can be enabled without redeploying the application.
+
+Development followed an iterative, feedback driven workflow. The early iterations were about getting an end to end data flow working, even when the visual layer was still rough; later iterations shifted focus to user experience, to cache and query tuning, and to testability. The GitHub organization that hosts all source code of the project is available at \url{https://github.com/mycoin-kz/}, and the thesis refers back to those repositories throughout the following chapters.
+
+\section{Team Contributions}\label{sec:contribution}
+
+The MyCoin.kz platform was first built by a small student team during the 2023 academic year as a joint diploma project. Since then, every former teammate has individually defended their own version of the work, and the project itself has been maintained and refactored on an ongoing basis by the author of this document. By agreement with the department secretariat, this thesis is authored solely by R.~Bessimbekov; even so, the contributions described below reflect how the work was actually divided historically, so that the academic record stays honest.
+
+\begin{itemize}
+    \item \textbf{R.~Bessimbekov} (author of this thesis). Overall system architecture, the Django backend (\verb|backend/| repository), the JWT-based authentication module with Google, Facebook and Twitter providers, REST API design and implementation, the database schema, the entire Python data pipeline (\verb|scrape-and-aggregate-main/| repository), deployment and operations, ongoing maintenance and refactoring throughout 2024--2026, and the writing of the thesis itself. The frontend in its current form (\verb|front-v2/|) was migrated by the author from the original Vue~2 codebase to Vue~3 with TypeScript and Pinia after the team disbanded.
+
+    \item \textbf{Former teammates.} The 2023 team contributed early prototypes of the landing page, the initial Vue~2 single page application, and a first cut of the data aggregation scripts. They also took part in user testing sessions, design reviews, and exploratory work on the business model. Each of these contributors has since defended an individual diploma covering their own component and is no longer involved with the current platform.
+\end{itemize}
+
+Where the text below uses the editorial plural (``we'') it refers to the historical team and decisions made together at the time. Wherever a feature, refactor, or design choice was introduced after 2023, the singular first person or an impersonal voice is used instead.
 
 \section{Thesis Outline}
 
-\begin{enumerate}
-    \item Introduction. An overview of the background problems, goals, objectives, and aims are provided in this section.
-    
-    \item  Background. This section includes a comprehensive review of related works and describes features of the app, implemented based on an analysis of the existing cryptocurrency signal-providing applications.  
-
-    \item Methodology. This section describes the methodology, the task management tools used on this project, development and testing process of the application. 
-
-    \item Conclusion. This section summarizes all the results obtained from the project and proposes an idea for further projects and research.
-
-\end{enumerate}
+The rest of the document is organised as follows. Chapter~\ref{ch:A} (Literature Review) surveys the cryptocurrency market broadly, reviews the academic literature on technical analysis, social sentiment, and platform competition, and analyses the closest commercial competitors of the proposed system. Chapter~\ref{ch:B} (Design and Methodology) walks through the project methodology, the high-level architecture and data model, the reasoning behind the chosen technology stack, and the implementation of the backend, the data pipeline, and the frontend. Chapter~\ref{ch:C} (Results and Discussion) reports on the delivered functionality, the measured performance of the deployed system, and the lessons learned. The \nameref{ch:concl} chapter sums up the outcomes, lists open issues, and outlines future work.

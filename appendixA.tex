@@ -1,15 +1,31 @@
-\chapter{Source code}\label{app:A}
-\section{Github}
-\subsection{Organization profile}
+\chapter{Source Code Repositories and Deployment Links}\label{app:A}
+
+\section{GitHub Organisation}
+The official organisation that hosts every component of the platform is available at:
+\begin{center}
 \href{https://github.com/mycoin-kz/}{https://github.com/mycoin-kz/}
+\end{center}
 
-\subsection{Back-end repository}
+\section{Backend Repository}
+The Django REST backend, including the custom user model, the OAuth flows, the JWT helpers, and the service layer described in Chapter~\ref{ch:C}:
+\begin{center}
 \href{https://github.com/mycoin-kz/backend}{https://github.com/mycoin-kz/backend}
+\end{center}
 
-\subsection{Front-end repository}
+\section{Frontend Repository}
+The Vue~3 single-page application (version 2 of the frontend, currently in production):
+\begin{center}
 \href{https://github.com/mycoin-kz/front-v2}{https://github.com/mycoin-kz/front-v2}
+\end{center}
 
-\section{Links for deployed application}
-\subsection{Netlify}
+\section{Data Aggregation Pipeline Repository}
+The Python ETL pipeline that ingests CryptoCompare data, computes technical indicators with TA-Lib, and rewrites the aggregation tables consumed by the backend:
+\begin{center}
+\href{https://github.com/mycoin-kz/scrape-and-aggregate-main}{https://github.com/mycoin-kz/scrape-and-aggregate-main}
+\end{center}
+
+\section{Deployed Application}
+The static frontend bundle is served from Netlify at:
+\begin{center}
 \href{https://mycoin-kz.netlify.app}{https://mycoin-kz.netlify.app}
-
+\end{center}

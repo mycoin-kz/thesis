@@ -1,115 +1,75 @@
-\chapter{Background}\label{ch:A}
-\section{Introduction}
+\chapter{Literature Review}\label{ch:A}
 
-In recent years, different cryptocurrency signal-providing platforms have emerged in reaction to the development of the cryptocurrency market. However, traders, investors, and even newcomers to the cryptocurrency field, when faced with various problems in cryptocurrency platforms, prefer to use those applications that they find convenient in all aspects. By analyzing the advantages and disadvantages of different platforms, it is possible to recreate the cryptocurrency application that solves the problems that users face and provides a unique featured proposition. \cite{c6}
+\section{Analysis of Previous Work}
 
-\section{Analysis of the Existing Platforms}
+Cryptocurrencies are digital bearer assets whose ownership records are stored on distributed ledgers and whose transactions are validated through cryptographic protocols rather than through centralized intermediaries~\cite{c1, c3}. The class is heterogeneous: it includes proof-of-work coins such as Bitcoin~\cite{c3}, smart-contract platforms such as Ethereum, governance and utility tokens issued on top of those platforms, and a long tail of meme assets whose value reflects social attention more than any technical property~\cite{c11}. From the point of view of a platform builder, three properties of the domain matter more than the underlying cryptography. First, prices are quoted continuously and globally; a useful product cannot rely on end-of-day data only. Second, public sentiment is an unusually strong predictor of short term price movements~\cite{c17, c2}, so social media is a first-class data source rather than a decorative element. Third, market structure is asymmetric: a handful of centralized exchanges supply most of the liquidity~\cite{c9}, which means that depending on a single venue creates a single point of failure for any analytics product built on top of it.
 
+A trading signal is a structured suggestion to enter, exit, or modify a position. The literature describes three broad ways in which such signals are derived, and a serious platform usually has to combine all three rather than pick one.
+
+\begin{itemize}
+    \item \textbf{Technical analysis.} Signals are derived from historical price and volume. Classical references describe oscillators, moving averages, and pattern recognition methods that have been used by traders since long before digital assets existed~\cite{c15, c16}. The platform in this thesis relies on the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these are computed using TA-Lib~\cite{c24}, an open source implementation of the same indicators used in Bloomberg terminals.
+
+    \item \textbf{On-chain analysis.} Signals are derived from the public ledger itself: address growth, transaction concentration, large transfer activity, and so on. These signals are not available for free-form computation by an undergraduate diploma project because they require either a full archive node or a paid analytics provider. We therefore consume them through CryptoCompare's IntoTheBlock integration~\cite{c23} and store them in our own database for joint analysis with technical and social signals.
+
+    \item \textbf{Sentiment analysis.} Signals are derived from public discussion. Bollen, Mao, and Zeng~\cite{c17} showed that Twitter mood time series can predict daily moves of the Dow Jones Industrial Average with accuracy substantially above chance. Cryptocurrency markets are even more susceptible to this effect, because a much larger fraction of trades is driven by retail investors who form opinions on social media~\cite{c2, c5}.
+\end{itemize}
+
+Beyond these classical families, more recent work has explored non-linear and topological descriptors of price series, for example through ordinal partition networks~\cite{c10}; such techniques are outside the scope of this thesis but inform the future-work directions discussed in the conclusion.
+
+Several authors have also analysed the cryptocurrency platform market from an economic perspective. Gandal and Halaburda~\cite{c6} model the competitive dynamics among early cryptocurrencies. Sockin and Xiong~\cite{c7} develop a model of cryptocurrencies as platforms with network externalities. Campajola et al.~\cite{c9} document the empirical centralisation of trading volume on a small number of venues. Together these works support a practical observation that drives the design of MyCoin.kz: the market has high concentration on the venue side, which means that price feeds are abundant and can be obtained from aggregators rather than from individual exchanges, while it is highly fragmented on the user-facing side, where most retail traders combine an exchange app, a price tracker, and one or more social media channels. That fragmentation is the opportunity the platform tries to capture.
+
+\section{Existing Cryptocurrency Platforms}
+
+To understand where MyCoin.kz could be distinct, the team performed a structured comparison of four widely used platforms during the initial design phase. Each was assessed against a set of criteria: data freshness, breadth of indicators, watchlist support, login experience, language coverage, and onboarding friction for retail Kazakhstani users.
 
 \begin{enumerate}
-    \item Binance - is a cryptocurrency exchange that is primarily designed for advanced traders and can be challenging for newcomers to cryptocurrencies.
-    \item Coinbase - a good cryptocurrency app, where investors can store, sell, and buy coins, but the platform doesn't allow users to track specific cryptocurrencies. \cite{c8}   
-    \item Crypto Pro - provides up to date statistics on cryptocurrencies and the user will always be able to track the value of his money.
-    \item Coin Market Cap - provides up to date information on different cryptocurrencies. However, it is difficult to use for the user.
+    \item \textbf{Binance.} Binance is the world's largest cryptocurrency exchange by spot volume~\cite{c9}. It exposes a deep set of charting tools and real time order book data, but its primary intended user is an advanced trader. The interface is dense, defaults are aggressive, and the onboarding flow is overwhelming for newcomers. Russian and Kazakh localisation exists but is uneven.
+
+    \item \textbf{Coinbase.} Coinbase is one of the largest US-based exchanges and offers a particularly clean onboarding flow. Its product, however, is primarily oriented around buying, selling, and custodying assets~\cite{c8}; price-tracking and signal features are secondary. From a Kazakhstani user's perspective the regulatory access to Coinbase is also limited, which constrains its practical usefulness in the target market.
+
+    \item \textbf{Crypto Pro.} Crypto Pro is a mobile-first price tracker. It offers a clean interface and reliable real time prices, but lacks integrated signal analysis and is closed source, which limits academic use.
+
+    \item \textbf{CoinMarketCap.} CoinMarketCap is the de-facto reference for cryptocurrency listings and aggregate metrics~\cite{c12}. Its catalogue depth is unmatched, but its information density is overwhelming for a non-technical user, the interface is in English first, and there is no native concept of a personalised, recurring decision support flow.
 \end{enumerate}
 
+The conclusion drawn from this comparison is that none of the existing platforms simultaneously addresses three constraints that matter for the target audience: locality (Russian and Kazakh language, references to local payment habits), focus on decision support (signals first, charts second), and a low entry barrier (federated login, no installation required). MyCoin.kz is positioned to occupy this gap.
 
-\section{Key Features and Benefits}
+\section{Differentiating Features of the Proposed Platform}
 
-As the result of analyzing existing cryptocurrency signal-sharing platforms and their problems, our platform brings impactful solutions, that became the main key features and benefits of our website. The platform provides many features and advantages. It is designed to give users a truly comprehensive and convenient trading experience.
+Building on the comparative analysis above, the platform is designed around five differentiating features.
 
-\subsection{Relevant cryptocurrency Data}
+\subsection{Up-to-date Cryptocurrency Data}
 
-- Our app provides data about cryptocurrencies. prices, historical data and market trends. This allows users to be informed and enable them to receive safe and up-to-date investment advice based on the most up to date information available
+The platform ingests daily OHLCV (open, high, low, close, volume) data through the CryptoCompare API~\cite{c23} for every coin whose \verb|coin_status| flag is enabled in the database. The data is stored in a dedicated table (\verb|cryptocompare_daily_ohlcv|) and consumed by the technical-indicator stage to compute new metric values. The frontend reads aggregated views of this data through the Django REST backend and renders price charts using ApexCharts. In addition to current prices, the platform retains historical OHLCV so that price evolution can be plotted over time and a recent move can be compared against the medium-term behaviour of the same coin.
 
-- Past Data Analysis: In addition to current price updates, the application it also provides historical price data, allowing users to see how it is doing. You can see the change of a particular currency over time and can make trade decisions
+\subsection{Comprehensive Signals Stack}
 
-- Market analysis: Our app analyzes social media networks and
-creates news feeds to provide updates on the market and the public, allowing users to evaluate market trends and become more informed. Thus, it can enable you to make a healthier decision.
-
-- Technical indicators:
-The application offers various technical indicators, such as moving averages, RSI and MACD, providing real-time data on market trends and potential trading opportunities. 
-
-In general, providing up to date data is a key feature of any cryptocurrency application, as it helps users to be aware of changes in the market and make more informed trading decisions. \cite{c11} 
-
-\subsection{Comprehensive Signals Platform}
-
-Our application is a comprehensive signal platform that allows users to monitor and analyze a variety of market indicators, including technical indicators, news feeds, and social sentiment. This provides users with a holistic view of the market and helps them identify potential opportunities for profitable trades. Our comprehensive signaling platform includes various tools and features such as:
+The signals stack is the most distinctive feature of the platform. It exposes three families of signals on a single screen, which traders would normally need at least two or three different tools to obtain:
 
 \begin{itemize}
-
-\item Notification System: Allows users to receive notifications about trading signals and changes in the market by email, SMS or via a mobile application. 
-
-\item Charts and indicators: Provide an opportunity to visually display the price dynamics of assets and use various indicators to analyze trends and track important price levels.
-
-\item Analytics: Platforms can provide reports and analytical data that can help traders understand the market and make informed decisions.
-
-\item News feeds: Our app can provide new news with up-to-date information from various sources. Resources allow users to have much more up-to-date and reliable information on market developments, and
-increases potential trade opportunities.
-
-\item Social sentiment analysis: Our app analyzes social media sentiment
-receives up-to-date information on public opinion and market sentiment.
-
-\item Technical analysis tools: Our app offers a range of technical analysis users such as graphical tools and technical indicators.
-It analyzes market trends and helps identify potential trading opportunities.
-
-\item Trading signals: Our app provides highly technical trading signals.
-cal indicators, market analysis and other factors help users
-identify potential buying and selling opportunities
-
-
+    \item \textbf{Technical indicators.} SMA and EMA crossovers, RSI and MFI extreme readings, MACD line versus signal line, and momentum direction.
+    \item \textbf{On-chain signals.} \verb|inOutVar|, \verb|largetxsVar|, \verb|addressesNetGrowth|, and \verb|concentrationVar| from CryptoCompare's IntoTheBlock integration.
+    \item \textbf{Social signals.} Aggregated metrics from Twitter, Reddit, Facebook, and source code repository activity. For each social source the platform stores a raw point score and computes its percentile within the population of tracked coins.
 \end{itemize}
 
-In general, a signal platform that is actually comprehensive gives users a very broad a set of tools and features to help them understand and analyze the market, data and give them a chance to identify potential trading opportunities
+The aggregation logic combines all three families into a per-coin summary that includes counts of bullish, bearish, and neutral signals, and a global \verb|total_perc| that summarizes the overall ``health'' of the coin's ecosystem.
 
+\subsection{Watchlist}
 
-\subsection{Watchlist Feature}
+The watchlist feature lets an authenticated user pin a subset of coins for fast access. The watchlist is stored in a dedicated relational table (\verb|main_module.Watchlist|) keyed by user and token symbol, so that the same coin cannot be added twice. Watchlist entries are joined with the master \verb|Token| table at read time to produce a hydrated summary view, which is what the frontend renders. The watchlist is designed to be the entry point for repeat users; in practice, almost all sessions started from the watchlist page during the user testing phase.
+
+\subsection{Streamlined Login}
+
+A streamlined login flow is critical for a project that targets users with no prior cryptocurrency background. The platform supports three authentication options:
 
 \begin{itemize}
-
-\item Customizable watch lists: Users can create and customize multiple watch lists. They can make their own set of cryptocurrencies in each watch list to keep tracking them.
-
-\item Performance tracking: The application displays real-time price updates for the cryptocurrencies on the watch list. Users can also watch the price change, which is useful to track the performance of their investments over time.
-
-\item News updates: The application provides users with news updates regarding cryptocurrencies. So that users can stay informed about market progress and potential investment opportunities.
-
-\item Comparison tools: Users can compare the performance of different cryptocurrencies and also they can compare the performance of the particular cryptocurrency against different stocks or commodities. 
-
-\item Market analysis: The application makes real-time and secure updates to be detected in the market, because
-timing and public voting for cryptocurrencies in the user's watch list,
-helps users identify potential trading opportunities.
-
+    \item Local registration with email and password, backed by Django REST framework's built-in token system and reinforced with JWT~\cite{c18, c14}.
+    \item Federated login with Google, both for web browsers (authorization code flow) and for mobile clients (ID token flow). The corresponding logic is implemented in the \verb|GoogleLoginAdapter| class in \verb|auth_module/views.py|.
+    \item Federated login with Facebook and Twitter through django-allauth and dj-rest-auth.
 \end{itemize}
 
-In general, a watch list feature gives users
-follow and be aware of the performance of the cryptocurrencies they are interested in
-about market developments and identify potential trade opportunities.
-Users can also create a personalized watch list of their favorite coins,
-can easily monitor their investments and track their performance over time.
+All federated providers comply with OAuth~2.0~\cite{c19}. The platform persists no provider credentials beyond the access tokens needed to identify the user and never stores the password of the federated identity.
 
+\subsection{User Friendly Interface}
 
-\subsection{Streamlined Login Process}
-
-Our platform has a streamlined login process that allows users to easily create accounts.
-They can create their accounts securely and seamlessly using Google and Facebook. In general, a simplified login process can involve various actions,
-For example;
-
-\begin{itemize}
-
-
-\item Login by email: Users can get a temporary access code to the system using their e-mail addresses and create an account.
-
-\item Social login: The application simplifies the login process by allowing users to log in to their accounts using their existing social media accounts such as Google Facebook and Vk, and allows users to use the site comfortably
-
-\item Single sign-on: The application can support single sign-on.
-allowing users to sign in to multiple accounts using a single set of credentials and it enables users to be more active and to benefit from the site more efficiently.
-
-\item Password manager integration: The app could integrate with popular password managers like LastPass or 1Password, allowing users to securely store and manage their login credentials.
-
-
-\end{itemize}
-
-
-\subsection{User-friendly Interface}
-
-Our platform has a clean and intuitive interface that is easy to navigate, making it accessible to both novice and experienced traders. We have simplified the navigation process to ensure that all users can effortlessly locate the information they seek. The presentation of data in distinct blocks enhances user comprehension and acceptance of information. For instance, statistics detailing the popularity of a token on various social networks are neatly organized in separate blocks, facilitating a clear and efficient user experience.
+The frontend is built with Vue~3 and Pinia. It uses a layout system that distinguishes between an authentication layout and a main application layout, and a component library that encapsulates the cards, tables, and form controls used throughout the application. Visual data is rendered with ApexCharts. Internationalisation hooks are in place for Russian and English, with Kazakh planned as the next addition. Beyond visual polish, ``user friendly'' here also means a low cognitive load: the dashboards present a small number of headline metrics rather than the full raw signal stack, and the deeper signal information is revealed progressively as the user navigates from the feed to an individual coin page.
