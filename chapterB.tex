@@ -11,17 +11,15 @@ The Notion platform was used for project management and general coordination. It
     \label{fig:notion_screenshot}
 \end{figure}
 
-The current codebase is hosted on GitHub. We set up a GitHub organization—owned by Rasul Besimbekov (under the username "zhassbala")—to manage our work. This organization houses both the legacy versions of the backend and frontend, as well as the new monorepo, which represents the current version of the project. Furthermore, our entire CI/CD process—including deployments to Heroku and Netlify—was integrated directly into GitHub.
+The current codebase is hosted on GitHub at \url{https://github.com/zhassbala/mycoin.kz}. We set up a GitHub organization—owned by Rassul Bessimbekov (under the username "zhassbala")—to manage our work. The repository contains the old frontend and old backend. Our CI/CD (including deploys to Netlify and Heroku) are now all integrated within GitHub in 2023.
 
-The local setup is primarily designed for Unix-like systems. In my case, I used macOS, which allowed me to execute scripts via a Makefile. All project components—including the database, pipelines, and the web application—were containerized as Docker Compose services, with the entire stack orchestrated through the Makefile. This approach was adopted to simplify the commands required to launch the application and to clearly distinguish between different environments and execution modes (specifically, "dev" and "prod"). The "prod" mode handles the full build process—compiling the application, its assets, artifacts, and static files—to ensure everything is ready for deployment to a server. The development mode included hot reload for the web application, allowing us to launch the app using the make dev command; any changes made would immediately appear in the browser interface.
+Locally the system was mainly built to run on unix based systems. I used macOS and were able to run the scripts using a Makefile. The app, database and pipelines are all contained within Docker Compose services within the system, all controlled by the Makefile. This was so there were fewer commands needed to run the app and also to differentiate between various environments and modes (dev or prod). The prod mode runs the full pipeline creating the static files, artefacts, the app and the assets ready to be deployed onto a server. The dev mode has hot reload for the app itself so by running the command make dev the app will run and any updates will be reflected instantly in the browser.
 
-We chose PostgreSQL as our database due to its widespread use—it is one of the most popular and reliable databases available~\cite{c25}. It is highly flexible, backed by a robust community, and offers an extensive range of plugins; if the core functionality falls short, you can easily add a component to address a specific requirement. The final setup uses Docker Compose, incorporating a migration service, a web server, and a worker that processes data from an API to populate our PostgreSQL database.
+PostgreSQL was used as a database because it is one of the most commonly used and stable databases out there.~\cite{c25} PostgreSQL is also very configurable, has a large community around it and has a large number of plugins. If the main features do not suit add a module to cater to a feature needed. Within our final system we have a worker (which takes data from an API and inserts it into our PostgreSQL database), a migration service and a web server all contained within Docker Compose.
 
-The project currently includes basic HTTP tests: endpoints are covered by unit tests that verify data returned from the Nuxt 4 backend~\cite{c26}, ensuring the validity of both incoming and outgoing information.
+We currently have simple HTTP tests that test the endpoints and check that data given in and out of the Nuxt 4 back end is correct using integration tests.
 
-For the user interface, we relied on manual testing, which enabled an iterative process for fixing bugs and identifying discrepancies between the actual UI and the expected behavior in the browser.
-
-Previous user testing notes are no longer relevant, as the platform has undergone a complete redesign. Our approach to UI development has shifted entirely—the interface is now more accessible and aligned with modern standards. In fact, the entire project was essentially rewritten from scratch, including the underlying technology stack and component structure. Docker proved invaluable in managing the system's startup, allowing us to effectively decompose responsibilities across different services.
+For the frontend I used manual testing to then iterate fixing and errors found between what should be happening in the browser and what actually happens in the frontend.
 
 \section{Design}
 
@@ -36,9 +34,9 @@ The project consists of three components: a web component, a data pipeline, and 
 
 The pipeline operates outside the web process, which facilitates a more efficient approach to data ingestion and processing, while keeping these tasks decoupled from the main application. This is a common pattern in production environments; for instance, many analytics and data-driven services employ independent workers that collect data from various sources and store it in a database, which the frontend then accesses to display information to users.
 
-The PostgreSQL database currently contains several tables---\verb|coins|, \verb|market_snapshot|, \verb|candles|, \verb|indicator_points|, \verb|users|, \verb|sessions|, \verb|watchlist_items|, \verb|avatars|, \verb|external_metrics|, and \verb|pipeline_runs|---all of which are defined in the \verb|migrations| directory. These migrations are versioned, support both application and rollback, and are written in raw SQL. I deliberately chose not to use an ORM to avoid potential conflicts between the ORM's schema management and the Python-based data pipelines.
+{\raggedright The PostgreSQL database currently contains several tables---\verb|coins|, \verb|market_snapshot|, \verb|candles|, \verb|indicator_points|, \verb|users|, \verb|sessions|, \verb|watchlist_items|, \verb|user_avatars|, \verb|external_metrics|, and \verb|pipeline_runs|---all of which are defined in the \verb|db/migrations| directory. These migrations are versioned, applied in filename order, and are written in raw SQL. I deliberately chose not to use an ORM to avoid potential conflicts between the ORM's schema management and the Python-based data pipelines.\par}
 
-The schema is centered on coins. Other tables either describe one aspect of a coin (snapshot, candles, indicators, external metrics) or link a coin to a user (watchlist).
+\noindent The schema is centered on \verb|coins|. Other tables either describe one aspect of a coin (snapshot, candles, indicators, external metrics) or link a coin to a user (watchlist).
 
 \subsection{Users, sessions, watchlist, and avatars}
 
@@ -50,26 +48,24 @@ The schema is centered on coins. Other tables either describe one aspect of a co
 
 \verb|user_avatars| stores JPEG, PNG, or WebP bytes up to 256~KiB. The public avatar URL is served only for the owner or for a user whose watchlist is public.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{schema}
+    \includegraphics[width=0.93\textwidth]{schema}
     \caption{Main PostgreSQL entities in the current schema.}
     \label{fig:schema}
 \end{figure}
 
 Instead of using a separate Vue application alongside Django, I opted for Nuxt~\cite{c26, c13, c14}. Given the nature of the project, it makes more sense to keep the web components together as a monolith, especially since the primary computational load is handled by the Python pipelines. If a pipeline fails—for example, if a service becomes unavailable or a database write operation does not complete successfully—the web application remains operational. While it may display slightly outdated data, this is a deliberate trade-off made in favor of system stability. Furthermore, from an API perspective, it is advantageous for the contracts between the frontend and backend to be defined within a unified framework. In our case, that means using TypeScript.
-
 Shared modules under \verb|web/shared/| define the catalog, candle, indicator, watchlist, and profile types used by both the pages and the Nitro handlers.
 
 Charts use Lightweight Charts~5.4.0~\cite{c28}. Icons come from Lucide and local SVG assets.
+Instead of JSON Web Tokens (JWTs)~\cite{c18}, I've opted for server-side sessions. For the scope of this project, server-side sessions are a much better fit: they are easy to manage and eliminate the need for manual token validation—thereby removing a significant amount of manual work that previously had to be handled on both the backend and the frontend.
 
-Instead of JSON Web Tokens (JWTs), I've opted for server-side sessions, as they offer a virtually identical level of security in 2026~\cite{c18}. For the scope of this project, server-side sessions are a much better fit: they are easy to manage and eliminate the need for manual token validation—thereby removing a significant amount of manual work that previously had to be handled on both the backend and the frontend.
+Unlike the previous version of the project, I've decided to make the API routes for metrics and individual coins public~\cite{c21}. There is no requirement to hide the underlying database behind an authorization layer for the purposes of this project. Authorization is now reserved exclusively for features that genuinely necessitate it—such as managing a personal watchlist and editing a profile. In other words, there are clear, defined boundaries. The data itself is not intentionally hidden behind an authorization wall, as this project is primarily research-oriented rather than commercial.
 
-Unlike the previous version of the project, I've decided to make the API routes for metrics and individual coins public~\cite{c21}. There is no requirement to hide the underlying database behind an authorization layer for the purposes of this project. Authorization is now reserved exclusively for features that genuinely necessitate it—such as watchlists, the ability to see which users have added a specific coin to their watchlist, and profile-related actions. In other words, there are clear, defined boundaries. The data itself is not intentionally hidden behind an authorization wall, as this project is primarily research-oriented rather than commercial.
+\subsubsection{HTTP API style}
 
-\subsection{HTTP API style}
-
-The API follows a resource style~\cite{c21}. Catalog, coin, candle, and indicator reads are public. Watchlist and profile writes require a valid session cookie. Responses are JSON. Error bodies contain a localised \verb|error| string and a stable \verb|code|. API responses are marked \verb|Cache-Control: no-store|.
+The API follows a resource style~\cite{c21}. Catalog, coin, candle, and indicator reads\linebreak are public. Watchlist and profile writes require a valid session cookie. Responses are JSON, except for avatar images.\newline Error bodies contain a localised \verb|error| string and a stable \verb|code|. By default, API responses are marked \verb|Cache-Control: no-store|. Avatar images have a separate cache policy.
 
 The main routes are:
 
@@ -83,105 +79,126 @@ The main routes are:
     \item Profile update, avatar upload and delete, and people search routes.
 \end{itemize}
 
+\FloatBarrier
 \section{Implementation}
 
 \subsection{Web and API Implementation}
 
-\subsubsection{Project layout}
-
-A simplified tree of the current repository is shown below.
+I kept the pages and the API handlers in the same Nuxt project. In the earlier version, a change to a Django route also required a corresponding change in the separate Vue client. For instance, the client used several paths for a coin's summary and signals that no longer matched the backend URLs. The current pages and handlers share TypeScript definitions for the data they exchange. The main directories and the Compose configuration are listed below.
 
 \begin{verbatim}
-db/migrations/     SQL schema versions
-pipeline/          Python import and indicators
+db/migrations/     Versioned SQL files
+pipeline/          Python importer and indicators
 web/app/           Nuxt pages and components
-web/server/        Nitro API routes
-web/shared/        contracts and locale strings
-docker-compose.yml local services
+web/server/        Nitro routes and database access
+web/shared/        Types, calculations and translations
+docker-compose.yml Service configuration
 \end{verbatim}
 
-Pages live under \verb|web/app/pages|: \verb|/|, \verb|/coins/:id|, \verb|/watchlist|, \verb|/people|, \verb|/people/:id|, \verb|/profile|, \verb|/login|, and \verb|/register|. The default layout renders the header. Login and registration use a compact auth layout.
+The market page at \verb|/| requests the catalog from \verb|GET /api/coins|. If a snapshot exists, the query returns the coins in rank order. An optional \verb|q| parameter restricts the result to matching names and symbols. The handler escapes wildcard characters before passing the search term to the PostgreSQL \verb|ILIKE| operator. On the market page, the browser already has the list of coins, which allows it to filter the results as the user types without sending a request for each character.
 
-\subsubsection{Market reads}
+In practice, the order in which the data is imported also affects what the user sees on the market page. For instance, I can import the daily history of a coin before obtaining the first ranking from CoinDesk. In this case, the API lists the coins for which there are candles in the selected dataset and uses the last closing price. Given two consecutive daily closes, it calculates the percentage change between them. This figure may differ from the change over the last 24 hours, since the provider can update the price at any time during the day. The rank, market capitalization and seven-day change remain empty until the first snapshot is available.
 
-\verb|GET /api/coins| returns the live snapshot when one exists, ordered by rank. Search matches ticker or name with an escaped \verb|ILIKE| pattern. If no snapshot exists, the catalog falls back to coins that already have live candles and reports change against the previous daily close. Coin detail joins the latest indicator row and, in live mode, any stored external metrics.
+For an individual coin, I separated the data displayed on the page at \verb|/coins/:id| into three requests. One returns general information about the coin, including the latest indicator values and, in live mode, any external metrics stored in the database. The other two return the daily candles and the corresponding indicator values for the chart. This way, if a user switches from a 90-day period to a 30-day period, the chart displays a smaller part of the same series. The periods used to calculate the indicators remain the same.
 
-\subsubsection{Authentication and profile}
+\subsubsection{Accounts and access to personal data}
 
-Registration validates email, a password of 8 to 200 characters, and optional names. A duplicate email returns HTTP~409. Profile updates can change names, the public-watchlist flag, and the avatar. People search returns users whose watchlist is public and who saved a matching coin. A private profile is not listed.
+On the registration page, the user fills in four fields, namely, first name, last name, email address and password. At the API level, it is also possible to create an account without specifying either name. If one of the names is supplied, the handler validates both. It also normalizes the email address and checks that the password contains between 8 and 200 characters. An attempt to register a second account with the same email address results in HTTP~409.
 
-\subsubsection{Watchlist writes}
+Once the user registers or logs in, the server generates a random token and places it in an HTTP-only cookie named \verb|mycoin_session|. It stores the SHA-256 hash of the token, the user identifier and an expiry time fourteen days after creation. When a user saves a coin, the server obtains the account identifier from this session. Consequently, the only value the browser needs to send in the body of the request is the identifier of the coin.
 
-Adding a coin is idempotent: a repeated insert hits the primary key and is ignored. The handler still checks that the coin exists. Watchlist reads require a session; an anonymous request receives HTTP~401.
+The sequence in Figure~\ref{fig:watchlist_uml} illustrates what happens when a logged-in user saves an existing coin. The order of the checks is important here. If the user has no session, the handler returns HTTP~401 without querying the database for the coin. If the identifier has the correct format but the coin does not exist, the handler returns HTTP~404. A user may also click the same button twice. In this case, the combination of the user and coin identifiers serves as the primary key, so the watchlist contains one entry even though both requests return the identifier of the coin.
 
+\begin{figure}[H]
+    \centering
+    \input{figures/watchlist-sequence}
+    \caption{UML sequence diagram for saving a coin in the current application.}
+    \label{fig:watchlist_uml}
+\end{figure}
+
+I used the same session check for editing a profile. For instance, only the owner can replace or delete the profile picture and decide whether to make the watchlist public. When someone searches for a coin on the People page, the query joins the matching watchlist entries with the accounts of users who have enabled sharing. The result includes their names, the corresponding coins and an avatar URL if available. The email address is used for the account and is omitted from the public profile.
+
+\FloatBarrier
 \subsection{Data Aggregation Pipeline}
 
-\begin{figure}[ht]
+I implemented database initialization and indicator calculation as separate commands that I can run independently of the scheduled market update. This allows me to repeat an indicator calculation on the same price history without making another request to a provider. The entry point is \verb|python -m mycoin_pipeline| followed by one of the commands below.
+
+\begin{itemize}
+    \item \verb|migrate| applies pending SQL migrations.
+    \item \verb|import-demo| imports the synthetic candles. The \verb|demo| command also computes their indicators.
+    \item \verb|indicators| recalculates indicators from stored candles.
+    \item \verb|refresh-market| requests the CoinDesk ranking and daily history once.
+    \item \verb|market-worker| runs the refresh at startup and repeats it after a configurable delay.
+    \item \verb|probe-live|, \verb|import-live| and \verb|metrics-live| check the CryptoCompare Min API, import candles and retrieve additional metrics, respectively.
+\end{itemize}
+
+The worker waits 3,600 seconds between runs by default, with a minimum delay of 60 seconds. As Figure~\ref{fig:pipeline_flow} shows, it first checks for \verb|COINDESK_API_KEY| and falls back to \verb|CC_API_KEY|. If neither is set, the worker skips the request. A PostgreSQL advisory lock prevents two instances from refreshing the market at the same time.
+
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{pipeline-flow}
+    \includegraphics[height=0.76\textheight]{pipeline-flow}
     \caption{Control flow of the scheduled CoinDesk market refresh.}
     \label{fig:pipeline_flow}
 \end{figure}
+\FloatBarrier
 
-\subsubsection{Commands}
+\subsubsection{Updating the ranking and daily history}
 
-The pipeline entry point is \verb|python -m mycoin_pipeline|. The commands are:
+The ranking and the price history have different update requirements. The CoinDesk Asset Top List supplies a snapshot of the 30 largest assets by circulating market capitalization in USD~\cite{c27}. Before replacing the snapshot, the worker checks the number of entries, their identifiers, symbols, names and market capitalizations. A duplicate identifier or an incomplete list causes the worker to reject the response. The previous ranking remains available in both cases.
 
-\begin{enumerate}
-    \item \verb|migrate| --- apply \verb|db/migrations| in filename order.
-    \item \verb|demo| --- import the synthetic fixture and recompute demo indicators.
-    \item \verb|indicators| --- recompute indicator rows from candles already stored.
-    \item \verb|refresh-market| --- one CoinDesk top~30 and history refresh.
-    \item \verb|market-worker| --- repeat \verb|refresh-market| on a timer.
-    \item \verb|import-live|, \verb|probe-live|, \verb|metrics-live| --- optional CryptoCompare Min API helpers.
-\end{enumerate}
+Once the ranking has been saved, the worker checks the latest CADLI candle for each coin. A coin whose history already extends through yesterday in UTC needs no update. For a new coin, the worker requests up to 365 closed daily candles. If a coin already has a price history, the request also covers some of the dates for which there are candles in the database. Matching rows are updated using the coin, quote currency, dataset and UTC date as the key. The worker saves the candles and recomputes the indicators for that coin in one transaction.
 
-Figure~\ref{fig:pipeline_flow} shows the scheduled refresh. An advisory lock prevents two refreshes from running at once. The top-list call must return exactly thirty valid assets; otherwise the previous snapshot is kept. History requests skip a coin whose latest live CADLI candle is already yesterday UTC. Otherwise the worker asks for enough closed days, up to 365, waits seven seconds between coins, upserts candles, and recomputes that coin's live indicator series. Transient errors and HTTP 401, 403, or 429 stop the remaining history loop so that a rate limit does not burn the rest of the quota. Coins that still need history are retried on the next run.
+The worker waits seven seconds before each history request. A transient provider error or an HTTP~401, 403 or 429 response stops the remaining requests for that run. Continuing after a rate limit, for example, would generate more requests against the same quota. By the time the worker encounters such an error, it may already have saved the new ranking and updated the history of several coins. On the next run, it checks the last candle date for each coin again. In this way, the worker can continue updating the remaining coins without requesting the same history for those already up to date.
 
-\subsubsection{Sources}
+I kept the import of additional metrics from CryptoCompare separate from the scheduled CoinDesk update~\cite{c23}. For instance, having a coin in the market ranking is insufficient for requesting its social data. CryptoCompare requires its own identifier for the coin. In the absence of this identifier, the pipeline records \verb|no_data|. For the on-chain metrics, the pipeline checks four fields in the IntoTheBlock response, namely, \verb|inOutVar|, \verb|largetxsVar|, \verb|addressesNetGrowth| and \verb|concentrationVar|. It saves a field if the provider returns a value, a score or a sentiment label for it.
 
-CoinDesk is the live ranking and daily-history source~\cite{c27}. The worker reads \verb|COINDESK_API_KEY|, or \verb|CC_API_KEY| if the first variable is empty. CryptoCompare remains available for the older Min API commands~\cite{c23}. Social import needs a CryptoCompare coin id; coins without that id are stored as \verb|no_data|. On-chain import keeps IntoTheBlock fields \verb|inOutVar|, \verb|largetxsVar|, \verb|addressesNetGrowth|, and \verb|concentrationVar| when those objects contain a value, score, or sentiment.
+\subsubsection{Calculating and interpreting technical indicators}
 
-\subsubsection{Technical indicator computation}
-
-For every stored candle series the pipeline computes the full indicator history, not only the latest row. Sentiment rules are:
+When transferring the calculations to the current pipeline, I used the same periods and rules for classifying the signals as in the original data aggregation scripts. The pipeline sorts the candles by UTC date and passes the prices and volumes to TA-Lib~\cite{c24}. It stores a row for each date so that the chart can display an indicator alongside the prices from which it was calculated. The following rules determine the labels used on the coin page.
 
 \begin{itemize}
-    \item \textbf{MOM10, SMA~10$-$50, EMA~10$-$50, MACD line$-$signal:} bullish if positive, bearish if negative, neutral if zero.
-    \item \textbf{RSI10, RSI50, MFI14:} bearish below 30, bullish above 70, neutral otherwise.
+    \item For MOM~10, the difference between SMA~10 and SMA~50, the difference between EMA~10 and EMA~50, and the MACD line minus its signal line, a positive value is bullish, a negative value is bearish and zero is neutral. MACD uses periods of 12, 26 and 9.
+    \item For RSI~10, RSI~50 and MFI~14, a value below 30 is bearish and a value above 70 is bullish. Values from 30 through 70 are neutral.
 \end{itemize}
 
-If a window is longer than the available history, the corresponding value stays empty. The coin page then reports a partial or insufficient indicator status instead of inventing a reading.
+For MFI, the earlier implementation added the base and quote volume fields. I retained this convention to reproduce its results. For instance, in the case of BTC quoted in USD, one field expresses the volume in BTC and the other in USD. Since these are different units, another implementation of MFI that uses only the volume in BTC may give a different result for the same period.
 
-\subsubsection{Demo fixture}
-
-The fixture contains synthetic daily candles for BTC, ETH, and SOL over 80 days and for XRP over 12 days. It is labelled as not being market data. Tests use this fixture so that indicator checks do not depend on a live API key.
+In the case of XRP, the test dataset contains only twelve daily candles. This is enough to calculate the average price for the last ten days. However, without the 50-day average, there is no second value with which to compare it. I therefore used \verb|null| for SMA~50 and the corresponding trend. The page indicates that the price history is incomplete. A neutral trend would mean that both averages had been calculated and were equal.
 
 \subsection{Frontend Implementation}
 
-\begin{figure}[ht]
+As shown in Figure~\ref{fig:request_flow}, a user can open a coin directly from the market page or add it to a personal watchlist. I made the market and coin pages public, since a person visiting the platform for the first time may simply want to check the price of a particular coin and see its indicators. A session is required once the user decides to save the coin. The pages share a common navigation header, with a separate layout for registration and login.
+
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.92\textwidth]{request-flow}
+    \includegraphics[width=\textwidth]{request-flow}
     \caption{Main user flows through the Nuxt pages and API.}
     \label{fig:request_flow}
 \end{figure}
 
-\subsubsection{Market page}
+There are two different update intervals involved in displaying the market data. As long as the tab is visible, the web application requests the latest snapshot from the API every 60 seconds. The Python worker, in turn, accesses CoinDesk according to its own schedule. Consequently, several requests from the browser can return the same snapshot. The page displays the time of the update in the Asia/Almaty time zone. Based on this snapshot, the application counts how many coins increased, decreased or remained unchanged in price and determines the largest absolute change over 24 hours. The user can sort the table by market capitalization, gains or losses.
 
-The market page shows the snapshot time in Asia/Almaty, a pulse card with up/flat/down counts and the largest absolute 24~hour move, search, and sorting by market capitalisation, gainers, or losers. The table lists rank, price, 24~hour change, 7~day change, market capitalisation, and 24~hour volume. The catalog refreshes every 60~seconds while the tab is visible. Figure~\ref{fig:request_flow} summarises the main navigation paths.
+For the coin page, I used Lightweight Charts~\cite{c28} to display the daily candles for the last 7, 30 or 90 days or for the entire period available in the database. Depending on which values the user wants to compare, the SMA, EMA and volume layers can be switched on or off. I included three readings in the technical overview, namely, the trend based on SMA, the momentum based on MACD and the value of RSI~10. Further down the page, the user can see the individual values and the explanation of each indicator. This is particularly useful when the readings differ. For BTC, ETH, SOL and XRP, the page also contains a brief description of the coin.
 
-\subsubsection{Coin page}
+The page shows activity counters from X, Reddit and GitHub and on-chain metrics only when the provider supplies them. The separate \enquote{Saved by} list comes from public MyCoin.kz watchlists and is independent of the external provider.
 
-The coin page loads detail, candles, and indicators. The chart can show 7, 30, or 90 days or the full stored series, with optional SMA, EMA, and volume layers. The technical overview uses SMA sentiment, MACD sentiment, and RSI~10 sentiment. Indicator cards show numeric values and short explanations. Social and on-chain blocks appear only when metrics are present. A ``Saved by'' list shows users who made their watchlist public and saved that coin. Static ``about'' blurbs exist for BTC, ETH, SOL, and XRP.
+\subsubsection{Comparing saved coins}
 
-\subsubsection{Watchlist, people, and profile}
+A direct comparison of closing prices in USD can obscure changes in a lower-priced asset. I therefore used percentage changes from a common starting date. The watchlist requests the daily candles for two to four selected coins, excludes the open UTC day and retains dates on which every coin has a valid positive closing price. The last common date determines the end of the selected 7-, 30- or 90-day interval.
 
-The watchlist page lists saved coins with daily change, SMA trend, and last candle date, then offers comparison. People search is empty until the user submits a ticker or name. The profile page edits names, avatar, and the sharing flag.
+Let $P_i(t)$ denote the closing price of coin $i$ on date $t$, and let $t_0$ be the first common date in the interval. For each of the selected coins, I calculated the percentage change relative to its price on that date as follows.
+\[
+    R_i(t) = 100\left(\frac{P_i(t)}{P_i(t_0)}-1\right).
+\]
+Every series starts at zero. If a coin has only twelve days of history, selecting a 30-day window can yield at most twelve common dates. With only one common date, there would be a starting price but no subsequent price to compare it with. The chart therefore requires at least two common dates.
 
-\subsubsection{Language and theme}
+\subsubsection{Language and appearance}
 
-Locale strings live in \verb|web/shared/locale.ts|. The language cookie lasts one year. Theme is stored in \verb|mycoin_theme| and applied as \verb|data-theme| on the HTML element. The dark palette uses graphite and steel tones.
+I kept all three translations in \verb|web/shared/locale.ts|. The initial language depends on the browser's language preferences. Once a user selects a language, this choice takes precedence for one year. The value stored in the \verb|mycoin_theme| cookie determines the \verb|data-theme| attribute of the HTML element, so the same theme applies to all pages.
 
+\FloatBarrier
 \subsection{Test Suite}
 
-Pipeline tests live in \verb|pipeline/tests| and are run with pytest. In the local verification for this thesis, collection found 20 pytest cases, and the suite passed against a separate \verb|mycoin_test| database. The web test file contains nine Node tests. Against the local live instance, six tests passed and three were skipped because demo mode and a full live top~30 were not enabled. Those skipped cases are part of the repository; they were not executed in this verification run.
+For testing purposes, I used a synthetic dataset with different amounts of historical data. BTC, ETH and SOL have 80 daily candles each, which allows both the 10-day and the 50-day averages to be calculated. With only 12 candles for XRP, I could also check how the application handles an incomplete series.
+
+I used pytest for the tests in \verb|pipeline/tests|, which cover data imports, validation, retries and transaction rollback. The tests in \verb|web/tests| use the Node.js test runner to verify HTTP responses, comparisons and language selection. Section~\ref{sec:automated_tests} describes the results.

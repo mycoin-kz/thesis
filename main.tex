@@ -5,6 +5,10 @@
 \usepackage[utf8]{inputenc}
 \usepackage[russian,english]{babel}
 \usepackage{lmodern}
+% Latin Modern has no T2A encoding. Use the matching Cyrillic CM faces.
+\DeclareFontFamily{T2A}{lmr}{}
+\DeclareFontShape{T2A}{lmr}{m}{n}{<->ssub*cmr/m/n}{}
+\DeclareFontShape{T2A}{lmr}{bx}{n}{<->ssub*cmr/bx/n}{}
 \usepackage{csquotes}
 
 % usual packages
@@ -13,28 +17,37 @@
 \usepackage{graphicx} % to add figures
 \graphicspath{{figures/}}
 
+\usepackage{float}
 \PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref} % to add clickable contents menu
-\hypersetup{breaklinks=true}
+\hypersetup{breaklinks=true,hidelinks}
 
 \usepackage[style=numeric,sorting=none]{biblatex}
 \addbibresource{bibliography.bib}
 
-\usepackage{blindtext}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{2}
 \usepackage{placeins}
 
-% the following three definitions are to be changed by student
-\def\myauthor{Rassul Bessimbekov} % author
-\def\mysupervisor{Orynbekova K.} % supervisor
-\def\mytitle{A Platform for Cryptocurrency Signals Tracking} % title
-\def\mydegree{Bachelor in Computer Science}
+% Data shared by both SDU title pages
+\def\myauthor{Rassul Bessimbekov}
+\def\myauthorshort{Bessimbekov R.}
+\def\mysupervisor{Orynbekova K.}
+\def\mycosupervisor{Imankulova B.}
+\def\mytitle{MyCoin.kz. A Platform for Cryptocurrency signals tracking}
+\def\myprogram{Computer Science}
+\def\mydegree{Bachelor in \myprogram}
 \def\mydegreecode{6B06102}
+\hypersetup{pdftitle={\mytitle},pdfauthor={\myauthor}}
 
 % preamble ends here
 
 \begin{document}
-    % don't touch these two lines :)
+    \hypersetup{pageanchor=false}
     \input{titlepage1}
+    \hypersetup{pageanchor=true}
     \input{titlepage2}
     
     % edit abstracts
