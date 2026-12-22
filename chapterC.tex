@@ -118,7 +118,10 @@ A live top~30 refresh was not executed, because no CoinDesk or CryptoCompare API
 
 Twenty sequential requests from the same machine to the Nuxt development server produced the following median and 95th percentile times. These numbers include local HTTP and database work only. They are not a measurement of a public deployment.
 
-\begin{center}
+\begin{table}[ht]
+    \centering
+    \caption{Local API latency, median and 95th percentile over twenty sequential requests.}
+    \label{tab:api_latency}
 \begin{tabular}{lrr}
 \hline
 Endpoint & p50 (ms) & p95 (ms) \\
@@ -131,13 +134,15 @@ Endpoint & p50 (ms) & p95 (ms) \\
 \verb|GET /api/status| & 2.7 & 3.2 \\
 \hline
 \end{tabular}
-\end{center}
+\end{table}
 
 On this small local dataset the API stayed well below typical interactive latency. That result does not prove capacity for a large public user base.
 
 \subsection{Automated Tests}
 
 Pytest collected 20 pipeline tests, and the suite passed against \verb|mycoin_test|. The Node HTTP suite reported six passing tests and three skipped tests on the live local server. The skipped cases require demo mode or a populated live top~30 with \verb|EXPECT_LIVE_MARKET=1|.
+
+\FloatBarrier
 
 \section{Discussion}
 
