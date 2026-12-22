@@ -7,11 +7,11 @@ Cryptocurrencies are digital bearer assets whose ownership records are stored on
 A trading signal is a structured suggestion to enter, exit, or modify a position. The literature describes three broad ways in which such signals are derived, and a serious platform usually has to combine all three rather than pick one.
 
 \begin{itemize}
-    \item \textbf{Technical analysis.} Signals are derived from historical price and volume. Classical references describe oscillators, moving averages, and pattern recognition methods that have been used by traders since long before digital assets existed~\cite{c15, c16}. The platform in this thesis relies on the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these are computed using TA-Lib~\cite{c24}, an open source implementation of the same indicators used in Bloomberg terminals.
+    \item \textbf{Technical analysis.} Signals are derived from historical price and volume. Classical references describe oscillators, moving averages, and pattern recognition methods that have been used by traders since long before digital assets existed~\cite{c15, c16}. The platform in this thesis relies on the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these are computed using TA-Lib~\cite{c24}, an open source implementation of the same family of indicators used in professional charting tools.
 
-    \item \textbf{On-chain analysis.} Signals are derived from the public ledger itself: address growth, transaction concentration, large transfer activity, and so on. These signals are not available for free-form computation by an undergraduate diploma project because they require either a full archive node or a paid analytics provider. We therefore consume them through CryptoCompare's IntoTheBlock integration~\cite{c23} and store them in our own database for joint analysis with technical and social signals.
+    \item \textbf{On-chain analysis.} Signals are derived from the public ledger itself: address growth, transaction concentration, large transfer activity, and so on. These signals are not available for free-form computation by an undergraduate diploma project because they require either a full archive node or a paid analytics provider. The current pipeline can request them through CryptoCompare's IntoTheBlock endpoint and store the payload when the provider returns data~\cite{c23}. The coin page shows those metrics only when a successful payload is present.
 
-    \item \textbf{Sentiment analysis.} Signals are derived from public discussion. Bollen, Mao, and Zeng~\cite{c17} showed that Twitter mood time series can predict daily moves of the Dow Jones Industrial Average with accuracy substantially above chance. Cryptocurrency markets are even more susceptible to this effect, because a much larger fraction of trades is driven by retail investors who form opinions on social media~\cite{c2, c5}.
+    \item \textbf{Sentiment analysis.} Signals are derived from public discussion. Bollen, Mao, and Zeng~\cite{c17} showed that Twitter mood time series can predict daily moves of the Dow Jones Industrial Average with accuracy substantially above chance. Cryptocurrency markets are even more susceptible to this effect, because a much larger fraction of trades is driven by retail investors who form opinions on social media~\cite{c2, c5}. The current interface can display stored social counters (for example Twitter followers or Reddit subscribers) when a metrics import succeeded. It does not compute a composite social percentile score.
 \end{itemize}
 
 Beyond these classical families, more recent work has explored non-linear and topological descriptors of price series, for example through ordinal partition networks~\cite{c10}; such techniques are outside the scope of this thesis but inform the future-work directions discussed in the conclusion.
@@ -20,7 +20,7 @@ Several authors have also analysed the cryptocurrency platform market from an ec
 
 \section{Existing Cryptocurrency Platforms}
 
-To understand where MyCoin.kz could be distinct, the team performed a structured comparison of four widely used platforms during the initial design phase. Each was assessed against a set of criteria: data freshness, breadth of indicators, watchlist support, login experience, language coverage, and onboarding friction for retail Kazakhstani users.
+To understand where MyCoin.kz could be distinct, the original team performed a structured comparison of four widely used platforms during the initial design phase. Each was assessed against a set of criteria: data freshness, breadth of indicators, watchlist support, login experience, language coverage, and onboarding friction for retail Kazakhstani users.
 
 \begin{enumerate}
     \item \textbf{Binance.} Binance is the world's largest cryptocurrency exchange by spot volume~\cite{c9}. It exposes a deep set of charting tools and real time order book data, but its primary intended user is an advanced trader. The interface is dense, defaults are aggressive, and the onboarding flow is overwhelming for newcomers. Russian and Kazakh localisation exists but is uneven.
@@ -32,44 +32,36 @@ To understand where MyCoin.kz could be distinct, the team performed a structured
     \item \textbf{CoinMarketCap.} CoinMarketCap is the de-facto reference for cryptocurrency listings and aggregate metrics~\cite{c12}. Its catalogue depth is unmatched, but its information density is overwhelming for a non-technical user, the interface is in English first, and there is no native concept of a personalised, recurring decision support flow.
 \end{enumerate}
 
-The conclusion drawn from this comparison is that none of the existing platforms simultaneously addresses three constraints that matter for the target audience: locality (Russian and Kazakh language, references to local payment habits), focus on decision support (signals first, charts second), and a low entry barrier (federated login, no installation required). MyCoin.kz is positioned to occupy this gap.
+The conclusion drawn from this comparison is that none of the existing platforms simultaneously addresses three constraints that matter for the target audience: locality (Russian and Kazakh language), a compact market view with classical indicators, and a low entry barrier (email registration, no installation required). MyCoin.kz is positioned to occupy this gap. The current product does not offer federated login; that earlier objective was dropped in the rewrite.
 
 \section{Differentiating Features of the Proposed Platform}
 
-Building on the comparative analysis above, the platform is designed around five differentiating features.
+Building on the comparative analysis above, the current platform is designed around five differentiating features.
 
 \subsection{Up-to-date Cryptocurrency Data}
 
-The platform ingests daily OHLCV (open, high, low, close, volume) data through the CryptoCompare API~\cite{c23} for every coin whose \verb|coin_status| flag is enabled in the database. The data is stored in a dedicated table (\verb|cryptocompare_daily_ohlcv|) and consumed by the technical-indicator stage to compute new metric values. The frontend reads aggregated views of this data through the Django REST backend and renders price charts using ApexCharts. In addition to current prices, the platform retains historical OHLCV so that price evolution can be plotted over time and a recent move can be compared against the medium-term behaviour of the same coin.
+The live market worker requests the CoinDesk Asset Top List sorted by circulating market capitalisation in USD and stores a snapshot of thirty assets~\cite{c27}. For each listed asset it then requests closed daily CADLI candles and stores open, high, low, close, and volume. The frontend reads this snapshot through the Nuxt API and renders daily candles with Lightweight Charts~\cite{c28}. If a refresh fails, the previous snapshot and stored candles remain available. Without an API key the worker skips the network calls and leaves existing rows unchanged.
 
-\subsection{Comprehensive Signals Stack}
+\subsection{Technical Signals Stack}
 
-The signals stack is the most distinctive feature of the platform. It exposes three families of signals on a single screen, which traders would normally need at least two or three different tools to obtain:
-
-\begin{itemize}
-    \item \textbf{Technical indicators.} SMA and EMA crossovers, RSI and MFI extreme readings, MACD line versus signal line, and momentum direction.
-    \item \textbf{On-chain signals.} \verb|inOutVar|, \verb|largetxsVar|, \verb|addressesNetGrowth|, and \verb|concentrationVar| from CryptoCompare's IntoTheBlock integration.
-    \item \textbf{Social signals.} Aggregated metrics from Twitter, Reddit, Facebook, and source code repository activity. For each social source the platform stores a raw point score and computes its percentile within the population of tracked coins.
-\end{itemize}
-
-The aggregation logic combines all three families into a per-coin summary that includes counts of bullish, bearish, and neutral signals, and a global \verb|total_perc| that summarizes the overall ``health'' of the coin's ecosystem.
-
-\subsection{Watchlist}
-
-The watchlist feature lets an authenticated user pin a subset of coins for fast access. The watchlist is stored in a dedicated relational table (\verb|main_module.Watchlist|) keyed by user and token symbol, so that the same coin cannot be added twice. Watchlist entries are joined with the master \verb|Token| table at read time to produce a hydrated summary view, which is what the frontend renders. The watchlist is designed to be the entry point for repeat users; in practice, almost all sessions started from the watchlist page during the user testing phase.
-
-\subsection{Streamlined Login}
-
-A streamlined login flow is critical for a project that targets users with no prior cryptocurrency background. The platform supports three authentication options:
+The signals stack on a coin page is built from locally computed indicators rather than from a third-party ``buy/sell'' feed:
 
 \begin{itemize}
-    \item Local registration with email and password, backed by Django REST framework's built-in token system and reinforced with JWT~\cite{c18, c14}.
-    \item Federated login with Google, both for web browsers (authorization code flow) and for mobile clients (ID token flow). The corresponding logic is implemented in the \verb|GoogleLoginAdapter| class in \verb|auth_module/views.py|.
-    \item Federated login with Facebook and Twitter through django-allauth and dj-rest-auth.
+    \item \textbf{Technical indicators.} SMA~10 versus SMA~50, EMA~10 versus EMA~50, RSI~10 and RSI~50, MACD line versus signal, MOM~10, and MFI~14.
+    \item \textbf{Plain-language overview.} The coin page summarises SMA trend, MACD momentum, and RSI~10 balance as upward, downward, or neutral, and states whether upward or downward readings dominate.
+    \item \textbf{Optional external metrics.} Social counters and IntoTheBlock-style on-chain fields are shown only when \verb|external_metrics| contains a successful payload for that coin.
 \end{itemize}
 
-All federated providers comply with OAuth~2.0~\cite{c19}. The platform persists no provider credentials beyond the access tokens needed to identify the user and never stores the password of the federated identity.
+The interface labels indicator readings as context about past price movement. It does not present them as trading advice.
+
+\subsection{Watchlist and Comparison}
+
+The watchlist lets an authenticated user pin coins for fast access. Each pair of user and coin is unique in \verb|watchlist_items|. From the watchlist page the user can compare two to four saved coins. The comparison aligns daily closes on dates that every selected coin shares, drops the still-open UTC day, and plots percentage change from the first common date over 7, 30, or 90 days.
+
+\subsection{Local Login}
+
+A local login flow is enough for the current product. Users register with email, password, first name, and last name. Passwords are hashed with scrypt. After login the server stores a random session token in an HTTP-only cookie named \verb|mycoin_session| and keeps only a SHA-256 hash of that token in the \verb|sessions| table. Sessions last fourteen days. OAuth providers are not wired in the current codebase.
 
 \subsection{User Friendly Interface}
 
-The frontend is built with Vue~3 and Pinia. It uses a layout system that distinguishes between an authentication layout and a main application layout, and a component library that encapsulates the cards, tables, and form controls used throughout the application. Visual data is rendered with ApexCharts. Internationalisation hooks are in place for Russian and English, with Kazakh planned as the next addition. Beyond visual polish, ``user friendly'' here also means a low cognitive load: the dashboards present a small number of headline metrics rather than the full raw signal stack, and the deeper signal information is revealed progressively as the user navigates from the feed to an individual coin page.
+The frontend is a Nuxt~4 application using Vue~3 and TypeScript~\cite{c26, c13}. The header exposes Market, Watchlist, and People, plus language and theme controls. Copy is available in Russian, English, and Kazakh. The first visit follows the browser language when it matches one of those three; an explicit choice is stored in a cookie. Update times are rendered in the Asia/Almaty time zone. The market page leads with a short pulse summary and a ranked table; the deeper indicator values appear on the coin page.

@@ -1,31 +1,27 @@
 \chapter{Source Code Repositories and Deployment Links}\label{app:A}
 
-\section{GitHub Organisation}
-The official organisation that hosts every component of the platform is available at:
+\section{Current Application Repository}
+The current MyCoin.kz application, including SQL migrations, the Python pipeline, and the Nuxt interface and API, is available at:
+\begin{center}
+\href{https://github.com/zhassbala/mycoin.kz}{https://github.com/zhassbala/mycoin.kz}
+\end{center}
+
+\section{Thesis Repository}
+The LaTeX sources of this diploma project are available at:
+\begin{center}
+\href{https://github.com/mycoin-kz/thesis}{https://github.com/mycoin-kz/thesis}
+\end{center}
+
+\section{Historical Organisation}
+The earlier multi-repository layout of the 2023--2025 codebase was hosted at:
 \begin{center}
 \href{https://github.com/mycoin-kz/}{https://github.com/mycoin-kz/}
 \end{center}
+Those historical repositories are not the source of the running system described in this thesis.
 
-\section{Backend Repository}
-The Django REST backend, including the custom user model, the OAuth flows, the JWT helpers, and the service layer described in Chapter~\ref{ch:C}:
+\section{Local Application URL}
+The documented local start command publishes the web application at:
 \begin{center}
-\href{https://github.com/mycoin-kz/backend}{https://github.com/mycoin-kz/backend}
+\href{http://localhost:3000}{http://localhost:3000}
 \end{center}
-
-\section{Frontend Repository}
-The Vue~3 single-page application (version 2 of the frontend, currently in production):
-\begin{center}
-\href{https://github.com/mycoin-kz/front-v2}{https://github.com/mycoin-kz/front-v2}
-\end{center}
-
-\section{Data Aggregation Pipeline Repository}
-The Python ETL pipeline that ingests CryptoCompare data, computes technical indicators with TA-Lib, and rewrites the aggregation tables consumed by the backend:
-\begin{center}
-\href{https://github.com/mycoin-kz/scrape-and-aggregate-main}{https://github.com/mycoin-kz/scrape-and-aggregate-main}
-\end{center}
-
-\section{Deployed Application}
-The static frontend bundle is served from Netlify at:
-\begin{center}
-\href{https://mycoin-kz.netlify.app}{https://mycoin-kz.netlify.app}
-\end{center}
+The repository README describes this as a local Compose run, not as a finished public deployment.
