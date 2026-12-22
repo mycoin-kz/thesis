@@ -4,15 +4,35 @@
 
 What began as a niche cryptographic experiment in the original Bitcoin whitepaper \cite{c3} has turned into a global asset class, with daily trading volumes that now surpass those of many traditional securities markets~\cite{c4, c11}. Alongside that growth, the ecosystem of exchanges, wallets, and analytical services has expanded in step. Yet for all the tools available, retail traders keep raising the same complaint: information is scattered across too many sources, presented in inconsistent formats, and often arrives too late to be useful for short term decisions~\cite{c5}.
 
-Kazakhstan's market makes this fragmentation especially visible. A sizeable share of local cryptocurrency activity never touches a dedicated platform at all; instead, signals, market commentary, and rumours circulate through Telegram channels, Twitter threads, and informal group chats. Those channels can be useful, but they suffer from three structural weaknesses that motivated this work~\cite{c2}:
+It is difficult for a retail user to track cryptographic data, because the data is located in very different places~\cite{c5}. Source distribution in various information fields, including in various social networks and communication channels~\cite{c17, c2}. For example, there are many groups and channels in Telegram, in which there is no confirmation that a certain cryptocurrency signal is really trusted, has some kind of basis and is not an instrument of market speculation~\cite{c2}.
 
-\begin{itemize}
-    \item Signals lack structure. The same idea might appear as a screenshot, a voice message, or a block of plain text, which makes it effectively impossible to compare providers side by side or to verify anyone's track record.
-    \item There is no real persistence layer. A trader who joined a channel two weeks ago has no practical way to go back and inspect what was advised earlier, who said it, and how it played out.
-    \item Visual aggregation is almost nonexistent. A typical user ends up stitching together numbers from CoinMarketCap, news from Twitter, and chart screenshots from Binance into a mental picture they hold entirely in their own head.
-\end{itemize}
+In addition, the collection of information itself becomes difficult due to the fact that there are many channels, information is scattered in different places and sources, and there is no single centralized system in which the metrics are open, they can be checked and historically confirmed through official sources~\cite{c5, c9}.
 
-This thesis presents \textit{MyCoin.kz}, a web platform that collects market ranking data, daily price history, and classical technical indicators for a short list of cryptocurrencies and presents them in one interface aimed at Russian, Kazakh, and English speaking users. The current implementation is a single repository with two runtime parts that share one PostgreSQL database: a Nuxt~4 application that serves both the user interface and the HTTP API, and a Python pipeline that imports market data and computes indicators~\cite{c26, c25}. An earlier version of the same diploma project used a Django REST backend, a separate Vue single-page application, and CryptoCompare as the primary data source. The chapters below describe the system as it exists in the current codebase, and they note where that earlier design no longer matches the running product.
+
+
+In addition, cryptocurrency signals themselves may enter the channel already out of date. This is one of the main problems when using such tools for cryptocurrency trading, especially for short-term positions: by the time the signal reaches the retail user, it may already be out of date~\cite{c2}.
+
+As a result, the retail user collects data from completely different sources: gives CoinMarketCap~\cite{c12}, some channel in Telegram, some influencer on Twitter~\cite{c17}, checks these data, looks at the history. All this can take a lot of time, and by the time the picture is formed in the user's head, he can miss the opportunity to earn or simply understand the picture in its entirety at the moment.
+
+In addition, signals that are collected by an ordinary user do not have a history. For example, a week ago, some signal was received, and certain actions were taken based on it, but usually it is impossible to go back and see what the data was based on, and draw conclusions for the next strategy. Lack of historical data is one of the main problems in cryptocurrency trading and in any stock market in general~\cite{c15}.
+
+
+
+It turns out that three problems have been identified. The first is the lack of structure. Retail users provide data from various information channels: from sites like CoinDesk~\cite{c27}, CoinMarketCap and CryptoCompare~\cite{c23}, from channels and chats in Telegram, from influencers who give money from people, add them to their groups and send signals there. It is necessary to check all these data in order to get a reliable overall picture, and in the end it leads to the destructuring of the whole picture.
+
+The second is the absence of a persistent layer: the signals are not recorded in the history, it is impossible to go back and check what was the basis or other data.
+
+The third is questions for the same data. In theory, I can tell everyone that I am a very successful trader, that I earn a lot of money, draw attention to myself, show people artificial metrics, and people will believe it. I will send some signals, send non-existent, invented reviews to the channel, and people will believe, pay money, lose time and trust~\cite{c2}.
+
+
+
+Conclusion: the first is the lack of structure, the second is the absence of a persistent layer and history, the third is the absence of a trusted and verified source of information.
+
+More about MyCoin.kz. MyCoin.kz now collects data from official suppliers: historical data, volume, data from official pages of different coins. API coindesk.com is mainly used~\cite{c27}, and the already defined components in the project process this data, compare historical data and finally allow to receive some conclusions. These data can be updated with a certain frequency: once a day, once a week, maybe every hour, it's configurable.
+
+It turns out that we have two runtime parts in our system, if we exclude the frontend. The first is the backend itself, which provides data from the database and is responsible for authorization, data storage, filling in form data, etc. The second is a pipeline that processes data and records already processed signals, historical data, metrics and other things that can be useful to people engaged in trading~\cite{c26, c25}.
+
+An earlier version of the same diploma project used a Django REST backend, a separate Vue single-page application, and CryptoCompare as the primary data source~\cite{c14, c13, c23}. The chapters below describe the system as it exists in the current codebase, and they note where that earlier design no longer matches the running product.
 
 \section{Aims and Objectives}
 
