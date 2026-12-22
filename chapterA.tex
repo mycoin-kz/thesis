@@ -2,66 +2,38 @@
 
 \section{Analysis of Previous Work}
 
-Cryptocurrencies are digital bearer assets whose ownership records are stored on distributed ledgers and whose transactions are validated through cryptographic protocols rather than through centralized intermediaries~\cite{c1, c3}. The class is heterogeneous: it includes proof-of-work coins such as Bitcoin~\cite{c3}, smart-contract platforms such as Ethereum, governance and utility tokens issued on top of those platforms, and a long tail of meme assets whose value reflects social attention more than any technical property~\cite{c11}. From the point of view of a platform builder, three properties of the domain matter more than the underlying cryptography. First, prices are quoted continuously and globally; a useful product cannot rely on end-of-day data only. Second, public sentiment is an unusually strong predictor of short term price movements~\cite{c17, c2}, so social media is a first-class data source rather than a decorative element. Third, market structure is asymmetric: a handful of centralized exchanges supply most of the liquidity~\cite{c9}, which means that depending on a single venue creates a single point of failure for any analytics product built on top of it.
+Cryptocurrency is a digital asset whose security is enhanced by the fact that data is encrypted using cryptographic algorithms and distributed across a blockchain network~\cite{c1, c3}.
 
-A trading signal is a structured suggestion to enter, exit, or modify a position. The literature describes three broad ways in which such signals are derived, and a serious platform usually has to combine all three rather than pick one.
+For this type of product, continuous price data, social sentiment, and exchange concentration are crucial, as these factors directly influence market sentiment~\cite{c17, c2, c9}. The product is highly dependent on the level of public engagement, trust, and the volume of investment—all of which are decisive factors in determining its final market price. Like stocks and other assets found in the financial markets, cryptocurrency is an investment product; however, it differs from many other assets due to its high volatility and, consequently, its high potential for profit~\cite{c4}.
 
-\begin{itemize}
-    \item \textbf{Technical analysis.} Signals are derived from historical price and volume. Classical references describe oscillators, moving averages, and pattern recognition methods that have been used by traders since long before digital assets existed~\cite{c15, c16}. The platform in this thesis relies on the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these are computed using TA-Lib~\cite{c24}, an open source implementation of the same family of indicators used in professional charting tools.
+There is a vast number of coins in circulation—ranging into the thousands or even tens of thousands. People use cryptocurrencies not only for short-term profit-seeking but also as long-term investments. The nature of this usage often depends on what backs a particular coin. Theoretically, anyone can launch their own coin and put it into circulation~\cite{c11}. The real question, however, is the extent to which people will trust it, how many will actually purchase and use it, and how these various factors will interact to shape its price in the real market~\cite{c6, c7}.
 
-    \item \textbf{On-chain analysis.} Signals are derived from the public ledger itself: address growth, transaction concentration, large transfer activity, and so on. These signals are not available for free-form computation by an undergraduate diploma project because they require either a full archive node or a paid analytics provider. The current pipeline can request them through CryptoCompare's IntoTheBlock endpoint and store the payload when the provider returns data~\cite{c23}. The coin page shows those metrics only when a successful payload is present.
+In general, there are three primary categories of signals: technical analysis, on-chain analysis, and sentiment analysis. Technical analysis involves signals derived directly from historical price and volume data, which are then processed into various metrics—such as moving averages or pattern-recognition indicators~\cite{c15, c16}. The platform described in this work utilizes the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these metrics are calculated using the open-source library TA-Lib~\cite{c24}. This is the same implementation used in the professional-grade charts relied upon by actual traders.
 
-    \item \textbf{Sentiment analysis.} Signals are derived from public discussion. Bollen, Mao, and Zeng~\cite{c17} showed that Twitter mood time series can predict daily moves of the Dow Jones Industrial Average with accuracy substantially above chance. Cryptocurrency markets are even more susceptible to this effect, because a much larger fraction of trades is driven by retail investors who form opinions on social media~\cite{c2, c5}. The current interface can display stored social counters (for example Twitter followers or Reddit subscribers) when a metrics import succeeded. It does not compute a composite social percentile score.
-\end{itemize}
+On-chain analysis involves examining data recorded directly on the blockchain. For instance, if a large number of people begin selling Bitcoin simultaneously, it may suggest an impending market downturn—a development that can serve as a specific signal. Conversely, if many individuals start moving Bitcoin into personal wallets over a certain period, it could indicate an intention to hold the asset for the long term; this, too, can provide meaningful signals~\cite{c3}.
 
-Beyond these classical families, more recent work has explored non-linear and topological descriptors of price series, for example through ordinal partition networks~\cite{c10}; such techniques are outside the scope of this thesis but inform the future-work directions discussed in the conclusion.
-
-Several authors have also analysed the cryptocurrency platform market from an economic perspective. Gandal and Halaburda~\cite{c6} model the competitive dynamics among early cryptocurrencies. Sockin and Xiong~\cite{c7} develop a model of cryptocurrencies as platforms with network externalities. Campajola et al.~\cite{c9} document the empirical centralisation of trading volume on a small number of venues. Together these works support a practical observation that drives the design of MyCoin.kz: the market has high concentration on the venue side, which means that price feeds are abundant and can be obtained from aggregators rather than from individual exchanges, while it is highly fragmented on the user-facing side, where most retail traders combine an exchange app, a price tracker, and one or more social media channels. That fragmentation is the opportunity the platform tries to capture.
+Sentiment analysis is based on public opinion—primarily discussions taking place on social media platforms like Twitter or Reddit. The premise is that these spaces are frequented by coin and asset holders, and their conversations can offer insight into market behavior. By gathering data from such platforms, one can anticipate market trends over a given timeframe and, consequently, derive actionable signals~\cite{c17, c2, c5}.
 
 \section{Existing Cryptocurrency Platforms}
 
-To understand where MyCoin.kz could be distinct, the original team performed a structured comparison of four widely used platforms during the initial design phase. Each was assessed against a set of criteria: data freshness, breadth of indicators, watchlist support, login experience, language coverage, and onboarding friction for retail Kazakhstani users.
+There are several major platforms where users can view historical cryptocurrency data, trade assets, and perform a wide range of other actions. Key examples include Binance, Coinbase, CryptoPro, and CoinMarketCap~\cite{c12}. MyCoin.kz differs from these, primarily in terms of its target audience and product positioning.
 
-\begin{enumerate}
-    \item \textbf{Binance.} Binance is the world's largest cryptocurrency exchange by spot volume~\cite{c9}. It exposes a deep set of charting tools and real time order book data, but its primary intended user is an advanced trader. The interface is dense, defaults are aggressive, and the onboarding flow is overwhelming for newcomers. Russian and Kazakh localisation exists but is uneven.
+For instance, while Binance is the largest crypto platform by trading volume~\cite{c9}, it does not provide direct signals or metrics that allow for immediate, actionable insights. Viewed strictly as a data platform, Binance is useful for obtaining raw data, but it requires further analysis.
 
-    \item \textbf{Coinbase.} Coinbase is one of the largest US-based exchanges and offers a particularly clean onboarding flow. Its product, however, is primarily oriented around buying, selling, and custodying assets~\cite{c8}; price-tracking and signal features are secondary. From a Kazakhstani user's perspective the regulatory access to Coinbase is also limited, which constrains its practical usefulness in the target market.
+Other platforms are largely based in the United States and geared toward a U.S. audience; they often lack accessible web-based interfaces, making the initial entry and onboarding process more complex. CryptoPro, for example, is "mobile-first"—it features a clean interface and reliable real-time pricing, but it lacks built-in signal analysis and is a closed-source application. Coinbase is designed for the American market~\cite{c8}, and regulatory restrictions limit access from Kazakhstan, which diminishes its practical utility for users in our region. For someone just entering the cryptocurrency market—someone trying to navigate the space and in need of guidance, direction, or signals—it is very easy to get lost on these platforms. This is a gap that these existing platforms either fail to address or address inadequately.
 
-    \item \textbf{Crypto Pro.} Crypto Pro is a mobile-first price tracker. It offers a clean interface and reliable real time prices, but lacks integrated signal analysis and is closed source, which limits academic use.
-
-    \item \textbf{CoinMarketCap.} CoinMarketCap is the de-facto reference for cryptocurrency listings and aggregate metrics~\cite{c12}. Its catalogue depth is unmatched, but its information density is overwhelming for a non-technical user, the interface is in English first, and there is no native concept of a personalised, recurring decision support flow.
-\end{enumerate}
-
-The conclusion drawn from this comparison is that none of the existing platforms simultaneously addresses three constraints that matter for the target audience: locality (Russian and Kazakh language), a compact market view with classical indicators, and a low entry barrier (email registration, no installation required). MyCoin.kz is positioned to occupy this gap. The current product does not offer federated login; that earlier objective was dropped in the rewrite.
+MyCoin.kz is specifically designed to meet this need for a local audience—Russian and Kazakh speakers within the CIS, with a primary focus on users in Kazakhstan. It provides access to standard market indicators while ensuring a seamless, rapid onboarding process, allowing users to get started and begin analyzing metrics the moment they arrive on the platform.
 
 \section{Differentiating Features of the Proposed Platform}
 
-Building on the comparative analysis above, the current platform is designed around five differentiating features.
+The live ranking is generated by periodically fetching a list of coins from CoinDesk~\cite{c27}; historical daily data is retrieved from the same source, and charts are rendered using Lightweight Charts~\cite{c28}.
 
-\subsection{Up-to-date Cryptocurrency Data}
+Indicators and signals on each coin's page are calculated locally via Python pipelines. Raw historical data is pulled from external API providers, while the specific metrics and signals are computed by custom scripts~\cite{c24}.
 
-The live market worker requests the CoinDesk Asset Top List sorted by circulating market capitalisation in USD and stores a snapshot of thirty assets~\cite{c27}. For each listed asset it then requests closed daily CADLI candles and stores open, high, low, close, and volume. The frontend reads this snapshot through the Nuxt API and renders daily candles with Lightweight Charts~\cite{c28}. If a refresh fails, the previous snapshot and stored candles remain available. Without an API key the worker skips the network calls and leaves existing rows unchanged.
+Most of these are technical indicators—such as SMA, EMA, RSI, and others—which compare short-term fluctuations against long-term trends~\cite{c15, c16}. The number appended to an indicator's name denotes the time period: for instance, "10" indicates that the metric is calculated based on the last 10 days, while "50" refers to the last 50 days. This allows users to assess a coin's performance over both short and long horizons, based on its historical behavior.
 
-\subsection{Technical Signals Stack}
+The watchlist feature enables users to compare various metrics and attributes across different coins, helping them evaluate investment potential when choosing between one asset and another.
 
-The signals stack on a coin page is built from locally computed indicators rather than from a third-party ``buy/sell'' feed:
+Authentication is handled via a simple session-based system: once a user registers and logs in, encrypted data is stored in browser cookies. All passwords are hashed before being saved to the database~\cite{c25}, and the cookies include a defined session expiration time.
 
-\begin{itemize}
-    \item \textbf{Technical indicators.} SMA~10 versus SMA~50, EMA~10 versus EMA~50, RSI~10 and RSI~50, MACD line versus signal, MOM~10, and MFI~14.
-    \item \textbf{Plain-language overview.} The coin page summarises SMA trend, MACD momentum, and RSI~10 balance as upward, downward, or neutral, and states whether upward or downward readings dominate.
-    \item \textbf{Optional external metrics.} Social counters and IntoTheBlock-style on-chain fields are shown only when \verb|external_metrics| contains a successful payload for that coin.
-\end{itemize}
-
-The interface labels indicator readings as context about past price movement. It does not present them as trading advice.
-
-\subsection{Watchlist and Comparison}
-
-The watchlist lets an authenticated user pin coins for fast access. Each pair of user and coin is unique in \verb|watchlist_items|. From the watchlist page the user can compare two to four saved coins. The comparison aligns daily closes on dates that every selected coin shares, drops the still-open UTC day, and plots percentage change from the first common date over 7, 30, or 90 days.
-
-\subsection{Local Login}
-
-A local login flow is enough for the current product. Users register with email, password, first name, and last name. Passwords are hashed with scrypt. After login the server stores a random session token in an HTTP-only cookie named \verb|mycoin_session| and keeps only a SHA-256 hash of that token in the \verb|sessions| table. Sessions last fourteen days. OAuth providers are not wired in the current codebase.
-
-\subsection{User Friendly Interface}
-
-The frontend is a Nuxt~4 application using Vue~3 and TypeScript~\cite{c26, c13}. The header exposes Market, Watchlist, and People, plus language and theme controls. Copy is available in Russian, English, and Kazakh. The first visit follows the browser language when it matches one of those three; an explicit choice is stored in a cookie. Update times are rendered in the Asia/Almaty time zone. The market page leads with a short pulse summary and a ranked table; the deeper indicator values appear on the coin page.
+The platform supports three languages: English, Russian, and Kazakh. It also offers a toggle between light and dark modes, with the default theme automatically matching the user's system settings.

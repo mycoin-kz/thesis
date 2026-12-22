@@ -2,7 +2,7 @@
 
 \section{Methodology}
 
-\subsection{Project and Task Management}
+The Notion platform was used for project management and general coordination. It served as a repository for code documentation, project artifacts, meeting transcripts, and other relevant documentation; it also facilitated the storage and sharing of files. Notion provided the necessary level of access control and segmentation: we created a dedicated project space and invited contributors—in this case, members of the team that had worked on the original version of \href{http://MyCoin.kz}{MyCoin.kz}. We also utilized several boards within Notion, including a Kanban board, which was central to our workflow: we created tasks and tickets, tracking their status from the backlog through to active development. Overall, we followed the Scrum methodology, which allowed for an iterative approach to development and the testing of hypotheses.
 
 \begin{figure}[ht]
     \centering
@@ -11,37 +11,21 @@
     \label{fig:notion_screenshot}
 \end{figure}
 
-Project work in the original team phase was tracked in Notion (Figure~\ref{fig:notion_screenshot}) using an agile team template. A team workspace was set up at the beginning of the project, with one Kanban board per major workstream and a separate database for meeting notes and design decisions. Notion was chosen because it requires almost no configuration and because most tickets started as a paragraph of text and only later acquired priority, assignee, and due date.
+The current codebase is hosted on GitHub. We set up a GitHub organization—owned by Rasul Besimbekov (under the username "zhassbala")—to manage our work. This organization houses both the legacy versions of the backend and frontend, as well as the new monorepo, which represents the current version of the project. Furthermore, our entire CI/CD process—including deployments to Heroku and Netlify—was integrated directly into GitHub.
 
-The same workspace stored architectural decision records and meeting notes. Those notes describe the 2023 design. They do not describe the later rewrite into a Nuxt and Python monorepo; that rewrite is documented from the current source tree.
+The local setup is primarily designed for Unix-like systems. In my case, I used macOS, which allowed me to execute scripts via a Makefile. All project components—including the database, pipelines, and the web application—were containerized as Docker Compose services, with the entire stack orchestrated through the Makefile. This approach was adopted to simplify the commands required to launch the application and to clearly distinguish between different environments and execution modes (specifically, "dev" and "prod"). The "prod" mode handles the full build process—compiling the application, its assets, artifacts, and static files—to ensure everything is ready for deployment to a server. The development mode included hot reload for the web application, allowing us to launch the app using the make dev command; any changes made would immediately appear in the browser interface.
 
-\subsection{Source Control and Code Review}
+We chose PostgreSQL as our database due to its widespread use—it is one of the most popular and reliable databases available~\cite{c25}. It is highly flexible, backed by a robust community, and offers an extensive range of plugins; if the core functionality falls short, you can easily add a component to address a specific requirement. The final setup uses Docker Compose, incorporating a migration service, a web server, and a worker that processes data from an API to populate our PostgreSQL database.
 
-The current application lives in one Git repository. The URL is listed in Appendix~\ref{app:A}. The earlier split into three repositories under the historical organisation is no longer the source of the running system. The current tree keeps SQL migrations, the Python pipeline, and the Nuxt application together so that a schema change, an API change, and a page change can be reviewed as one unit.
+The project currently includes basic HTTP tests: endpoints are covered by unit tests that verify data returned from the Nuxt 4 backend~\cite{c26}, ensuring the validity of both incoming and outgoing information.
 
-\subsection{Development Environment}
+For the user interface, we relied on manual testing, which enabled an iterative process for fixing bugs and identifying discrepancies between the actual UI and the expected behavior in the browser.
 
-\paragraph{Web application.} The Nuxt application is developed with Node.js~22 and pnpm. TypeScript is used in pages, server routes, and shared contracts. Docker Compose can mount the \verb|web/| tree for hot reload.
-
-\paragraph{Data pipeline.} The pipeline is a Python~3.12 package, \verb|mycoin_pipeline|, with explicit CLI commands rather than a single script that runs every stage on import. The same package applies migrations, imports fixtures, recomputes indicators, and runs the market worker.
-
-\paragraph{Local orchestration.} Docker Compose starts PostgreSQL~16, runs migrations, starts the web process, and starts \verb|market-worker|. One-off pipeline commands use a tools profile. The thesis verification run used the same application code outside Compose, with a local PostgreSQL instance, because the verification environment did not provide Docker.
-
-\subsection{Testing Methodology}
-
-The current repository relies on automated checks rather than a new round of formal user testing.
-
-\begin{enumerate}
-    \item \textbf{Pipeline tests.} Pytest covers candle normalisation, indicator values against TA-Lib on the fixture series, HTTP retry behaviour, and idempotent re-import.
-    \item \textbf{HTTP tests.} A Node test file exercises health, catalog mode, login, isolated watchlists, comparison arithmetic, locale negotiation, server-side rendering of the three languages, and avatar upload.
-    \item \textbf{Manual UI checks.} The screenshots in Chapter~\ref{ch:C} were taken from a running local instance after registering an account, saving coins, and opening the main routes.
-\end{enumerate}
-
-The earlier team also recorded heuristic evaluation and small user-testing rounds on the previous interface. Those sessions are historical. They were not repeated on the current Nuxt interface, so this thesis does not reuse their sample sizes or qualitative findings as evidence about the rewritten product.
+Previous user testing notes are no longer relevant, as the platform has undergone a complete redesign. Our approach to UI development has shifted entirely—the interface is now more accessible and aligned with modern standards. In fact, the entire project was essentially rewritten from scratch, including the underlying technology stack and component structure. Docker proved invaluable in managing the system's startup, allowing us to effectively decompose responsibilities across different services.
 
 \section{Design}
 
-\subsection{High-Level Architecture}
+The project consists of three components: a web component, a data pipeline, and a PostgreSQL database~\cite{c25}. The other two components interact with the PostgreSQL database: the pipeline writes data to it, while the web component primarily reads from it. The web component only writes authorization data, watchlists, and user profile information; it does not modify the actual coin data.
 
 \begin{figure}[ht]
     \centering
@@ -50,28 +34,13 @@ The earlier team also recorded heuristic evaluation and small user-testing round
     \label{fig:architecture}
 \end{figure}
 
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=\textwidth]{schema}
-    \caption{Main PostgreSQL entities in the current schema.}
-    \label{fig:schema}
-\end{figure}
+The pipeline operates outside the web process, which facilitates a more efficient approach to data ingestion and processing, while keeping these tasks decoupled from the main application. This is a common pattern in production environments; for instance, many analytics and data-driven services employ independent workers that collect data from various sources and store it in a database, which the frontend then accesses to display information to users.
 
-The system is composed of two application processes and one database (Figure~\ref{fig:architecture}). Nuxt serves HTML pages and the JSON API from one Node process. The Python pipeline writes market snapshots, candles, indicators, and optional external metrics. Both processes talk to PostgreSQL~\cite{c25}. Figure~\ref{fig:schema} shows the current tables.
+The PostgreSQL database currently contains several tables---\verb|coins|, \verb|market_snapshot|, \verb|candles|, \verb|indicator_points|, \verb|users|, \verb|sessions|, \verb|watchlist_items|, \verb|avatars|, \verb|external_metrics|, and \verb|pipeline_runs|---all of which are defined in the \verb|migrations| directory. These migrations are versioned, support both application and rollback, and are written in raw SQL. I deliberately chose not to use an ORM to avoid potential conflicts between the ORM's schema management and the Python-based data pipelines.
 
-Keeping the pipeline outside the web process still matters. The web process is request-response oriented and should stay available while a refresh is running. The pipeline is batch oriented: it can sleep, retry, and record a failed run without taking the site down. The earlier three-way split into a static Vue bundle, a Django API, and a separate pipeline repository solved a similar operational problem, but it also produced mismatched routes and duplicated data shapes. The rewrite kept the process split and collapsed the two user-facing codebases into Nuxt.
+The schema is centered on coins. Other tables either describe one aspect of a coin (snapshot, candles, indicators, external metrics) or link a coin to a user (watchlist).
 
-\subsection{Data Model}
-
-The schema is centered on \verb|coins|. Other tables either describe one aspect of a coin (snapshot, candles, indicators, external metrics) or link a coin to a user (watchlist).
-
-\subsubsection{Coins and market snapshot}
-
-\verb|coins.id| is a short lowercase identifier. BTC, ETH, SOL, and XRP keep those ticker ids so that the demo fixture and the live catalog can share the same keys. Other live assets receive an id of the form \verb|cd| plus the CoinDesk numeric id. Each coin stores symbol, name, quote currency (USD), source, and an optional provider id in \verb|cc_id|.
-
-\verb|market_snapshot| holds at most thirty rows, ranked 1 to 30. Each row stores USD price, circulating market capitalisation, twenty-four hour volume, twenty-four hour change, seven day change, and the fetch timestamp. A refresh deletes the previous snapshot and inserts the new thirty rows in one transaction after the coin rows have been upserted.
-
-\subsubsection{Users, sessions, watchlist, and avatars}
+\subsection{Users, sessions, watchlist, and avatars}
 
 \verb|users| stores email, a scrypt password hash, optional first and last name, a \verb|watchlist_public| flag, and an avatar version. First and last name must both be present or both be absent. A public watchlist is allowed only when a first name is present.
 
@@ -81,35 +50,24 @@ The schema is centered on \verb|coins|. Other tables either describe one aspect 
 
 \verb|user_avatars| stores JPEG, PNG, or WebP bytes up to 256~KiB. The public avatar URL is served only for the owner or for a user whose watchlist is public.
 
-\subsubsection{Candles and indicator points}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{schema}
+    \caption{Main PostgreSQL entities in the current schema.}
+    \label{fig:schema}
+\end{figure}
 
-\verb|candles| stores daily OHLCV keyed by coin, quote currency, dataset, and UTC bucket start. The dataset column is derived from \verb|source|: rows whose source is \verb|demo-fixture| belong to the \verb|demo| dataset; every other source belongs to \verb|live|. This keeps synthetic test candles out of the default market queries.
+Instead of using a separate Vue application alongside Django, I opted for Nuxt~\cite{c26, c13, c14}. Given the nature of the project, it makes more sense to keep the web components together as a monolith, especially since the primary computational load is handled by the Python pipelines. If a pipeline fails—for example, if a service becomes unavailable or a database write operation does not complete successfully—the web application remains operational. While it may display slightly outdated data, this is a deliberate trade-off made in favor of system stability. Furthermore, from an API perspective, it is advantageous for the contracts between the frontend and backend to be defined within a unified framework. In our case, that means using TypeScript.
 
-\verb|indicator_points| stores one row per candle after a successful calculation. Missing history produces SQL \verb|NULL| rather than a fabricated number. Sentiment columns are constrained to \verb|bullish|, \verb|bearish|, or \verb|neutral|.
+Shared modules under \verb|web/shared/| define the catalog, candle, indicator, watchlist, and profile types used by both the pages and the Nitro handlers.
 
-\subsubsection{External metrics and pipeline runs}
+Charts use Lightweight Charts~5.4.0~\cite{c28}. Icons come from Lucide and local SVG assets.
 
-\verb|external_metrics| stores one social row and one on-chain row per coin and provider, with status \verb|ok|, \verb|no_data|, or \verb|error|, an optional JSON payload, and a fetch timestamp. A failed network call does not overwrite the previous successful payload.
+Instead of JSON Web Tokens (JWTs), I've opted for server-side sessions, as they offer a virtually identical level of security in 2026~\cite{c18}. For the scope of this project, server-side sessions are a much better fit: they are easy to manage and eliminate the need for manual token validation—thereby removing a significant amount of manual work that previously had to be handled on both the backend and the frontend.
 
-\verb|pipeline_runs| records each command stage, its status, and a JSON stats object. The status API reads coin, candle, and indicator counts plus the latest successful run.
+Unlike the previous version of the project, I've decided to make the API routes for metrics and individual coins public~\cite{c21}. There is no requirement to hide the underlying database behind an authorization layer for the purposes of this project. Authorization is now reserved exclusively for features that genuinely necessitate it—such as watchlists, the ability to see which users have added a specific coin to their watchlist, and profile-related actions. In other words, there are clear, defined boundaries. The data itself is not intentionally hidden behind an authorization wall, as this project is primarily research-oriented rather than commercial.
 
-\subsection{Technology Choices and Rationale}
-
-\subsubsection{Frontend and API: Nuxt 4, Vue 3, TypeScript}
-
-The current application uses Nuxt~4.7.1, Vue~3.5.47, and TypeScript~\cite{c26}. Nuxt was chosen so that pages and API routes share one process, one set of TypeScript contracts, and server-side rendering of the first HTML response. Shared modules under \verb|web/shared/| define the catalog, candle, indicator, watchlist, and profile types used by both the pages and the Nitro handlers.
-
-Charts use Lightweight Charts~5.4.0~\cite{c28}. Icons come from Lucide and local SVG assets. There is no Pinia store and no Axios wrapper: authentication state is a Nuxt \verb|useState| value filled from \verb|GET /api/auth/me|, and pages call the local \verb|/api| routes directly.
-
-\subsubsection{Authentication: server sessions rather than JWT}
-
-The earlier backend issued JWT access and refresh tokens. The current server creates a random 32-byte session token, stores its SHA-256 hash, and sets an HTTP-only cookie. The cookie uses SameSite=Lax. The Secure flag is controlled by an environment variable and is off for local HTTP. Password hashing uses scrypt with $N=16384$, $r=8$, $p=1$. Login compares hashes in constant time and still runs a dummy hash when the email is unknown, so a missing account does not return faster than a wrong password.
-
-\subsubsection{Data pipeline: Python, NumPy, and TA-Lib}
-
-The pipeline uses the Python standard library plus \verb|psycopg|, \verb|requests|, NumPy, and TA-Lib~\cite{c24}. Indicator periods match the previous project: SMA and EMA at 10 and 50, RSI at 10 and 50, MOM at 10, MFI at 14, and MACD 12/26/9. MFI volume is \verb|volume_from + volume_to|. Numeric results are stored as \verb|numeric| rounded half-up to eight decimal places.
-
-\subsubsection{HTTP API style}
+\subsection{HTTP API style}
 
 The API follows a resource style~\cite{c21}. Catalog, coin, candle, and indicator reads are public. Watchlist and profile writes require a valid session cookie. Responses are JSON. Error bodies contain a localised \verb|error| string and a stable \verb|code|. API responses are marked \verb|Cache-Control: no-store|.
 
@@ -124,14 +82,6 @@ The main routes are:
     \item Watchlist read, add, and delete routes.
     \item Profile update, avatar upload and delete, and people search routes.
 \end{itemize}
-
-Demo reads use a \verb|mode=demo| query parameter and succeed only when demo data is enabled on that instance. Page URLs strip a leftover \verb|mode| query parameter, so the public UI always requests the live dataset.
-
-\subsection{Deployment Topology}
-
-The repository documents a local Compose topology, not a finished public hosting setup. Compose publishes the web process on port~3000 and PostgreSQL on host port~54329. The README states that a public deployment would still need restricted database access, HTTPS, and secure cookies. The earlier Netlify frontend and DigitalOcean droplet are not part of the current run instructions.
-
-The market worker refreshes once at start and then sleeps for the configured interval (default 3600 seconds, minimum 60). There is no Telegram notifier in the current pipeline. Progress is printed as JSON lines and stored in \verb|pipeline_runs|.
 
 \section{Implementation}
 
