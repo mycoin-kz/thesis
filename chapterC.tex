@@ -4,55 +4,195 @@
 
 \subsection{Delivered Functionality}
 
-At the end of the implementation phase the platform exposed the following user-visible features:
+I took the screenshots in Figures~\ref{fig:ui_market}--\ref{fig:ui_people} locally on 21~December~2026. Since I had no CoinDesk API key, I copied four synthetic series ending on 19~October~2026 into the live dataset. The interface retained the labels \enquote{CoinDesk data} and \enquote{Top 30}. All prices, volumes, ranks and market capitalizations shown here are synthetic.
+
+The table in Figure~\ref{fig:ui_market} shows the price, changes over 24 hours and seven days, market capitalization and daily volume. Three coins rose in price. The fourth, SOL, had the largest daily movement, falling by 1.82\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=0 138 0 0,clip]{ui-market}
+    \caption{Market page of the running application, English UI, light theme. Local illustration data; see the note above.}
+    \label{fig:ui_market}
+\end{figure}
+
+\newpage
+In Figure~\ref{fig:ui_market_search}, I entered \texttt{eth} in the search field. Although Ethereum is now the only coin in the table, it still occupies second place in the ranking. Its price increased over the last 24 hours, while the summary above the table still shows the decline in SOL as the largest movement. This is due to the way the search works. The application filters the rows displayed to the user and calculates the summary for the entire list of coins.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=100 300 100 0,clip]{ui-market-search}
+    \caption{Market search for \texttt{eth} on the same local instance.}
+    \label{fig:ui_market_search}
+\end{figure}
+
+The same list can be sorted according to which coins gained or lost the most in price. Selecting the name of a coin opens its chart and technical indicators. To save the coin, a registered user can click the star in the same row after signing in.
+
+\newpage
+Figure~\ref{fig:ui_market_mobile} shows how the same table fits on a mobile screen. The values for each coin occupy several lines, so the user can see the symbol, price and daily change together. The market summary and the search field remain above the list.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.41\textwidth]{ui-market-mobile}
+    \caption{Market page at a narrow mobile width.}
+    \label{fig:ui_market_mobile}
+\end{figure}
+
+\newpage
+Once I logged in, I added BTC, ETH and SOL to my watchlist. In Figure~\ref{fig:ui_market_dark}, the stars next to these three coins are filled in. The fourth coin, XRP, still appears on the market page with an empty star. This explains why the watchlist shown later contains three of the four coins available in this example.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=100 80 100 0,clip]{ui-market-dark}
+    \caption{Market page in the dark theme, signed in.}
+    \label{fig:ui_market_dark}
+\end{figure}
+
+The language and theme can be changed separately in the header. For instance, I switched to the dark theme here and kept English as the interface language. I used English throughout the screenshots so that the same controls could be identified across pages. Section~\ref{sec:automated_tests} covers the checks of language selection and page rendering in English, Kazakh and Russian.
+
+\newpage
+For the example in Figure~\ref{fig:ui_coin_btc}, I opened BTC and selected a period of 30 days. The chart displays daily candles, trading volume and two simple moving averages. One of them covers 50 days, even though only 30 days are visible on the screen. This is possible because the pipeline uses the price history stored in the database, including the days preceding the selected period. The user can also select 7 days, 90 days or the entire stored history.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=108 0 108 0,clip]{ui-coin-btc}
+    \caption{Bitcoin coin page with daily candles, SMA overlay, and technical overview.}
+    \label{fig:ui_coin_btc}
+\end{figure}
+
+The overview to the right of the chart summarizes three readings. In this example, the SMA trend and MACD momentum both point upward, while RSI~10 is neutral. It is the agreement between SMA and MACD that accounts for the upward trend in the summary. The date below the readings identifies the last observation used in the calculation. The December timestamp above the chart refers to the local snapshot.
+
+\newpage
+Further down the BTC page, the user can see the values on which this overview is based (Figure~\ref{fig:ui_coin_indicators}). For the BTC candle of 19~October~2026, SMA~10 was approximately USD~66,278.38 and SMA~50 was USD~64,108.06. The shorter average exceeded the longer average by USD~2,170.32. RSI~10 was approximately 60.88 and MFI~14 was 55.61, both within the neutral range. These four values agree with the reference values for the same synthetic candle in the repository README.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=106 0 106 315,clip]{ui-coin-btc-indicators}
+    \caption{Bitcoin indicator cards and the public ``Saved by'' list.}
+    \label{fig:ui_coin_indicators}
+\end{figure}
+
+The name under \enquote{Saved by} belongs to a user who has BTC on a public watchlist. This information comes from the local database. Activity counters for X, Reddit and GitHub and the on-chain indicators depend on separate provider responses. Their absence from this screen gives no information about the level of activity on those services.
+
+\newpage
+A visitor can examine the preceding chart without signing in. Saving a coin requires an account. Figures~\ref{fig:ui_login} and~\ref{fig:ui_register} show the two forms. An existing user supplies an email address and password. A new user also enters a first and last name. Both routes establish a server-side session, which the application uses on subsequent watchlist requests.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.53\textwidth,trim=460 192 460 205,clip]{ui-login}
+    \caption{Email and password sign-in. Federated login buttons are not present.}
+    \label{fig:ui_login}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.53\textwidth,trim=460 145 460 160,clip]{ui-register}
+    \caption{Registration form with first name, last name, email, and password.}
+    \label{fig:ui_register}
+\end{figure}
+
+\newpage
+The watchlist in Figure~\ref{fig:ui_watchlist} contains the three coins selected on the market page. The Daily and SMA Trend columns refer to different periods. For instance, the price of a coin may have decreased over the last day while its 10-day average is still above its 50-day average. The Candle column shows the date of the last available observation for each coin, since the pipeline may have updated one series more recently than another.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=100 215 100 0,clip]{ui-watchlist}
+    \caption{Watchlist of a signed-in user. This table shows daily change, SMA trend, and last candle date.}
+    \label{fig:ui_watchlist}
+\end{figure}
+
+To compare prices, the user selects between two and four coins for which the watchlist has historical data. In the illustrated session, the same three coins are available for comparison. Given the difference in the prices of BTC, ETH and SOL in USD, I used the percentage change in each coin's closing price so that all three movements could be read on the same scale.
+
+\newpage
+Figure~\ref{fig:ui_compare} shows the change in SOL, ETH and BTC over the 30-day period ending on 19~October~2026. The three lines start at zero on 20~September, the first common date in the selected interval. Although I took the screenshot in December, the comparison ends in October because 19~October was the last day for which all three coins had a closing price.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=114 0 114 171,clip]{ui-watchlist-compare}
+    \caption{Watchlist comparison of SOL, ETH, and BTC over a shared 30-day window.}
+    \label{fig:ui_compare}
+\end{figure}
+
+By the last common date, the price of SOL had decreased by 7.82\%, while the prices of ETH and BTC had increased by 6.15\% and 6.97\%, respectively. These figures refer to the entire 30-day period, whereas the daily change on the watchlist refers to a single day. A point above zero indicates that the closing price exceeded the first common close. The same coin can still have fallen since the previous day. The percentages describe the synthetic series and cannot be used to draw conclusions about actual market performance.
+
+\newpage
+The owner controls watchlist visibility on the profile page (Figure~\ref{fig:ui_profile}). The form also allows changes to both names and accepts a JPEG, PNG or WebP avatar of up to 256~KiB.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.82\textwidth,trim=90 290 300 55,clip]{ui-profile}
+    \caption{Profile page with name fields and the watchlist sharing option.}
+    \label{fig:ui_profile}
+\end{figure}
+
+After enabling watchlist sharing, I entered BTC on the People page and obtained the profile shown in Figure~\ref{fig:ui_people}. The search matches coins on public watchlists. A private watchlist is excluded from this query.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,trim=0 470 0 0,clip]{ui-people}
+    \caption{People search for BTC, showing a user who enabled watchlist sharing.}
+    \label{fig:ui_people}
+\end{figure}
+
+\FloatBarrier
+\clearpage
+\subsection{Local Pipeline Check}
+
+Since Docker was unavailable on the test machine, I ran the application and pipeline directly on the host. I applied the four SQL migrations to a local PostgreSQL~16 database and imported 252 daily candles for four coins. Repeating the calculation produced 252 indicator rows for the same dates. The pipeline reported the following times for one local run.
 
 \begin{itemize}
-    \item A feed page that lists tracked coins together with their aggregated bullish/bearish/neutral counts.
-    \item An explore page that supports filtering by minimum total percentile and by sentiment.
-    \item A per-coin summary page with technical indicators, signals, and social metrics.
-    \item A watchlist page that lets the authenticated user pin a subset of coins.
-    \item A profile page with the user's personal information.
-    \item Authentication via email and password, Google, Facebook, and Twitter.
+    \item Importing the 252 synthetic candles took 56.27~ms.
+    \item Calculating the indicators for these candles took 42.48~ms.
 \end{itemize}
 
-The platform was deployed at \verb|mycoin-kz.netlify.app| (frontend) with the backend hosted on a DigitalOcean droplet. The full source code is available in the GitHub organisation at \url{https://github.com/mycoin-kz/}; the individual repository URLs are listed in Appendix~\ref{app:A}.
+For the screenshots, I copied the same 252 observations from the demo dataset into the live dataset. Counting both copies gave a total of 504 candles and 504 indicator rows in PostgreSQL.
 
-\subsection{Pipeline Throughput}
+I could not run the live CoinDesk top~30 update, since neither a CoinDesk nor a CryptoCompare key was available. Requests made without authentication returned HTTP~401. In this situation, the scheduled worker skips the requests altogether. The local measurements therefore exclude the time spent on provider requests, retries and pauses between successive history requests.
 
-For a curated list of approximately thirty coins, a complete pipeline run (signals, OHLCV, technical indicators, and all aggregations, excluding the weekly social fetch) takes on the order of one to two minutes wall-clock time. The weekly social run adds roughly thirty seconds to one minute, dominated by HTTP round trips to CryptoCompare. This fits comfortably inside the free tier of every component of the deployment and leaves substantial headroom for future expansion to a few hundred coins.
+\subsection{Local API Latency}
 
-\subsection{Backend Latency}
+I ran the Nuxt development server on the same machine from which I sent twenty requests in succession. The response time includes the processing of the HTTP request and the database queries. Table~\ref{tab:api_latency} shows the median and the 95th percentile for each endpoint.
 
-Cold-cache reads of \verb|GET /token/<id>/summary/| complete in tens of milliseconds in local benchmarks, well below the threshold at which users start to perceive delay. Warm-cache reads return in single-digit milliseconds because the response is served from Django's cache without touching the database. The \verb|GET /watchlist/| endpoint, which performs an additional join through the watchlist table, is comparable in latency to a non-cached summary read for a single coin, because the underlying ORM query is batched.
+\begin{table}[H]
+    \centering
+    \caption{Local API latency, median and 95th percentile over twenty sequential requests.}
+    \label{tab:api_latency}
+\begin{tabular}{lrr}
+\hline
+Endpoint & p50 (ms) & p95 (ms) \\
+\hline
+\verb|GET /api/health| & 3.2 & 3.6 \\
+\verb|GET /api/coins| & 4.3 & 5.8 \\
+\verb|GET /api/coins/btc| & 4.3 & 4.7 \\
+\verb|GET /api/coins/btc/candles| & 3.6 & 4.6 \\
+\verb|GET /api/coins/btc/indicators| & 4.2 & 4.8 \\
+\verb|GET /api/status| & 2.7 & 3.2 \\
+\hline
+\end{tabular}
+\end{table}
 
-Across a small synthetic load test that fired one hundred sequential summary requests at the deployed backend from an ISP connection in Almaty, the ninety-fifth percentile latency stayed under two hundred milliseconds end to end, the bulk of which is network round trip rather than server work. This indicates that under the current user base the platform is far from any meaningful capacity ceiling and that further optimisation effort is better spent on correctness and observability than on raw throughput.
+The status request had the lowest median response time (2.7~ms), while the catalog and BTC summary shared the highest (4.3~ms). The highest 95th percentile was 5.8~ms for the catalog. I used a small local database and a single client, so the measurements exclude public network delays and concurrent access.
 
-\subsection{User Testing Findings}
+\subsection{Automated Tests}\label{sec:automated_tests}
 
-Across two informal rounds of user testing with eight participants per round (mostly local retail traders contacted through the project's Telegram channel), three observations recurred consistently enough to influence the design.
+I used a separate database, \verb|mycoin_test|, for the pipeline tests. All 20 tests passed. In addition to checking that a repeated import leaves the number of candles unchanged and that a failed indicator write is rolled back, I checked what happens if the provider returns an incomplete ranking. For this purpose, the test supplied the worker with the same 30 assets twice and then removed one asset from the simulated response. The worker rejected the list of 29 assets. When the test queried PostgreSQL again, it retrieved all 30 entries in their original order. This made it possible to verify the behavior of the worker without connecting to CoinDesk.
 
-\begin{itemize}
-    \item \textbf{Plain language wins over numbers.} Participants rarely engaged with the raw value of an indicator such as RSI~26.7; they did engage with the corresponding ``bearish'' sentiment label rendered next to it. The frontend was therefore adjusted to lead with the discrete sentiment label and to reveal the numeric value as a secondary detail. This is the same design pattern that bank apps use for credit scores, and it matched user expectations remarkably well.
-    \item \textbf{The watchlist is the home page.} In session recordings the watchlist was the most frequently revisited screen after the feed, and several participants explicitly asked whether the watchlist could become the default landing page after login. The router was adjusted so that a user with a non-empty watchlist is redirected to it on first navigation after login.
-    \item \textbf{Signal explanations matter.} Users were comfortable trusting an indicator only after they could see a one or two sentence explanation of what it measures. The component library now includes a small tooltip component that renders a short, locally translated explanation when the user hovers over a signal name.
-\end{itemize}
+Of the nine Node.js tests, six passed in the local environment. These covered the default catalog, login and access to individual watchlists, the choice of dates and calculation of percentage changes for comparison, language selection, server-side rendering in all three languages and access to avatars.
 
-None of these findings was statistically significant in the formal sense; with eight participants per round, the goal was directional insight only. They were nevertheless valuable enough that they were promoted into product changes within a single sprint.
+For the watchlist test, I used two accounts. The test added BTC twice under the first account and requested the watchlist twice using the same session cookie. On both occasions, the list contained a single entry for BTC. The second account initially had an empty list. Adding ETH under the second account left the first account's watchlist unchanged, with BTC as its only entry. An attempt to retrieve a watchlist without a session resulted in HTTP~401.
 
+The remaining three tests were skipped because of the configuration of the local instance. One required access to the demo dataset through the API. The other two required a complete live ranking of 30 coins and the setting \verb|EXPECT_LIVE_MARKET=1|. One checks the ranking and the corresponding candle history. The other checks whether a user appears in People search when watchlist sharing is enabled and disappears when it is disabled.
+
+\clearpage
 \section{Discussion}
 
-The implementation confirmed several of the assumptions that had been made during the design phase, and exposed a number of limitations that did not become visible until the system was actually deployed.
+The original problem was that a user could receive a signal without seeing the data on which it was based. The BTC example illustrates what the current implementation makes verifiable. A reader can identify the date, compare the two moving averages and establish why the interface reports an upward trend. The same screen also shows a neutral RSI reading. Retaining the individual values makes this difference visible even when the summary gives a single direction.
 
-\paragraph{What worked well.} Splitting the system into three components with a shared database made deployment and reasoning simpler than a monolithic Django application would have been. The service layer, although it added some boilerplate, paid for itself quickly when the team needed to swap in caching, add filtering by sentiment, or test individual code paths in isolation. The decision to keep the data pipeline outside the Django process meant that an outage of the cron job never directly affected the API. See Appendix~\ref{app:B} for a short summary of the operational environment in which the platform was run.
+A limitation of this approach is that the indicators describe past observations~\cite{c15, c16}. Agreement with TA-Lib verifies the implementation of a calculation for the supplied inputs. It provides no evidence of predictive accuracy. For instance, a coin may attract more followers even when the discussion surrounding it is largely negative. The number of followers alone gives no indication of what people are saying about the coin~\cite{c17}. For this reason, I kept the activity counters separate from the technical overview.
 
-\paragraph{What turned out harder than expected.} The CryptoCompare social data response is noisy: fields can be missing, can be returned as zero when they should be \verb|null|, and occasionally a coin disappears from the response entirely for one cycle. The aggregation code therefore has to handle a number of edge cases that are not obvious from the documentation. The decision to wrap every social source in its own table with sensible defaults was, in retrospect, the right one.
+When I rewrote the 2023 MVP, I combined the web interface and the API in Nuxt, but kept the data import in a separate Python process. The practical effect of this decision depends on the stage at which an update fails. In the test with 29 assets, the application continued to display the previous ranking. If the ranking has already been saved and a subsequent request for a coin's history fails, the user can see the new ranking alongside older candles. In this case, checking the time of the market update alone would be insufficient. The date of the last candle indicates how far the price history of that particular coin extends.
 
-\paragraph{What did not work.} The original Vue~2 frontend accumulated enough technical debt during the team phase that an incremental migration was harder than a rewrite, which is why the current frontend is called \verb|front-v2|. Some of the JSON fixtures still committed to \verb|src/store/| are a historical artefact and should be removed as part of a follow-up refactor. The PostgreSQL credentials in \verb|internal_tools/sqlfunctions.py| have also been moved to environment variables on the production droplet; the committed defaults are kept only as a local development convenience and are not used in production.
+In 2023, we invited prospective users to try the MVP and comment on the interface. Since then, I have changed the layout of the pages and the way users navigate between them. I have no comparable feedback on the current version. For instance, the screenshots show where the sharing option is located, but they give no indication of how easily a user can find it. In a subsequent usability study, I would also ask participants to explain a case in which the indicators disagree and to compare two coins with different amounts of price history.
 
-\paragraph{Threats to validity.} The platform's signal logic relies on classical indicators that, despite their long pedigree~\cite{c15, c16}, do not by themselves predict the market. They are presented in the interface as context, not as advice. Similarly, social signals are correlational rather than causal~\cite{c17}; a high Twitter score does not mean a coin will appreciate, only that it is being discussed more than its peers in the same population. The user testing findings reported above also have to be read with the small sample size in mind: they were directional inputs to the design process rather than a formal user study.
-
-\paragraph{Lessons learned.} Two non-technical lessons stand out in retrospect. The first is the value of scope discipline: features were added only when justified by a real observation from a user testing session or a concrete operational requirement, and the few times this discipline slipped (such as an early attempt to track NFT collections alongside fungible tokens) cost more time than the resulting feature was worth. The second is the value of operational observability: the Telegram notifications that the data pipeline emits seemed redundant during development, but became indispensable once the platform was running unattended in production. Both lessons generalise well beyond this particular project and informed the future-work directions discussed in the conclusion.
-
-\paragraph{Comparison with the original objectives.} Returning to the objectives stated in Chapter~\ref{ch:intro}, every objective listed there has been delivered in some form. The aggregated market view is provided by the feed and explore pages; the per-coin deep dive is provided by the summary route; the user-friendly interface and personal watchlist were both confirmed as effective in the user-testing rounds; the streamlined login flow covers email/password and three federated providers; the operational model has been validated by running the platform on a single small droplet for an extended period; and the feedback channel through Telegram has produced real, actionable signals during outages. The objective that turned out to be most aspirational was the ``sustainable operational model'' --- while the technical footprint is genuinely small, the path to monetisation through subscriptions or advertising was deferred to future work, because the user testing surfaced a clear preference for free access in the target audience and that preference is not lightly overruled.
-
-\paragraph{Seeds for future work.} Three observations from this implementation phase are worth flagging because they directly suggest concrete next steps. First, the OHLCV history that the pipeline accumulates is large enough that simple supervised models for short-term direction could be trained without any additional data collection, which is the most natural extension of the current signal stack. Second, the watchlist is currently passive but stores enough behavioural signal (which coins are added, when, by which kinds of users) that a recommender layer is feasible. Third, the federated authentication flow already supports the mobile token path, which means a native client is unblocked from a backend standpoint and only needs frontend investment. All three threads are picked up explicitly in the conclusion.
+For the current application, I retained login by email and password. I left out federated login~\cite{c19}, Telegram alerts from the pipeline, the \verb|coin_status| flag in Django administration and deployment to Netlify. Trading, custody of funds and portfolio valuation remain outside the scope of the project. To complete the verification, I still need to run the full CoinDesk update with a valid API key and repeat the three skipped tests under the required conditions. Before making the application publicly available, I would also need to configure HTTPS and secure cookies and restrict access to PostgreSQL.

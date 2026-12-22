@@ -1,0 +1,20 @@
+\begin{tikzpicture}[
+    x=1cm,y=-1cm,font=\small,
+    participant/.style={draw,minimum height=.85cm,minimum width=2.45cm,fill=black!4},
+    call/.style={-{Triangle[length=2.2mm]}},
+    reply/.style={dashed,-{Straight Barb[length=2.2mm]}},
+    msg/.style={midway,above,align=center,font=\footnotesize,inner sep=2pt}]
+  \foreach \x/\name in {0/Browser,5.25/Nitro API,10.6/PostgreSQL}{
+    \node[participant] at (\x,0) {\name};
+    \draw[dashed,black!55] (\x,.43) -- (\x,8.45);
+  }
+  \draw[fill=white] (5.15,1.47) rectangle (5.35,7.95);
+  \draw[call] (0,1.47) -- node[msg]{POST /api/watchlist\\coinId and session cookie} (5.15,1.47);
+  \draw[call] (5.35,2.47) -- node[msg]{Look up session by hash} (10.6,2.47);
+  \draw[reply] (10.6,3.28) -- node[msg]{User and expiry time} (5.35,3.28);
+  \draw[call] (5.35,4.25) -- node[msg]{Find coin by ID} (10.6,4.25);
+  \draw[reply] (10.6,5.06) -- node[msg]{Coin exists} (5.35,5.06);
+  \draw[call] (5.35,6.2) -- node[msg]{Insert user and coin IDs\\ON CONFLICT DO NOTHING} (10.6,6.2);
+  \draw[reply] (10.6,7.02) -- node[msg]{Statement completed} (5.35,7.02);
+  \draw[reply] (5.15,7.95) -- node[msg]{HTTP 200 with coinId} (0,7.95);
+\end{tikzpicture}

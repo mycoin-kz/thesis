@@ -2,56 +2,91 @@
 
 \section{Problem Background}
 
-What began as a niche cryptographic experiment in the original Bitcoin whitepaper \cite{c3} has turned into a global asset class, with daily trading volumes that now surpass those of many traditional securities markets~\cite{c4, c11}. Alongside that growth, the ecosystem of exchanges, wallets, and analytical services has expanded in step. Yet for all the tools available, retail traders keep raising the same complaint: information is scattered across too many sources, presented in inconsistent formats, and often arrives too late to be useful for short term decisions~\cite{c5}.
+It is difficult for a retail user to track cryptocurrency data~\cite{c1}, because the data is located in very different places. Source distribution in various information fields, including in various social networks and communication channels. For example, there are many groups and channels in Telegram, in which there is no confirmation that a certain cryptocurrency signal is really trusted, has some kind of basis and is not an instrument of market speculation~\cite{c2, c5}.
 
-Kazakhstan's market makes this fragmentation especially visible. A sizeable share of local cryptocurrency activity never touches a dedicated platform at all; instead, signals, market commentary, and rumours circulate through Telegram channels, Twitter threads, and informal group chats. Those channels can be useful, but they suffer from three structural weaknesses that motivated this work~\cite{c2}:
+In addition, the collection of information itself becomes difficult due to the fact that there are many channels, information is scattered in different places and sources, and there is no single centralized system in which the metrics are open, they can be checked and historically confirmed through official sources~\cite{c5}.
 
-\begin{itemize}
-    \item Signals lack structure. The same idea might appear as a screenshot, a voice message, or a block of plain text, which makes it effectively impossible to compare providers side by side or to verify anyone's track record.
-    \item There is no real persistence layer. A trader who joined a channel two weeks ago has no practical way to go back and inspect what was advised earlier, who said it, and how it played out.
-    \item Visual aggregation is almost nonexistent. A typical user ends up stitching together numbers from CoinMarketCap, news from Twitter, and chart screenshots from Binance into a mental picture they hold entirely in their own head.
-\end{itemize}
+In addition, cryptocurrency signals themselves may enter the channel already out of date. This is one of the main problems when using such tools for cryptocurrency trading~\cite{c4}, especially for short-term positions: by the time the signal reaches the retail user, it may already be out of date~\cite{c5}.
 
-This thesis presents \textit{MyCoin.kz}, a platform built specifically around these problems. It pulls price history, technical indicators, and social engagement metrics for a curated set of cryptocurrencies into a single web application aimed at Russian and Kazakh speaking users. The architecture is split, by design, into three independently deployable parts: a Django backend, a Vue~3 single page application, and a Python data pipeline that periodically scrapes external APIs and rewrites the aggregated state into a PostgreSQL database~\cite{c14, c13}.
+As a result, the retail user collects data from completely different sources: CoinMarketCap~\cite{c12}, some channel in Telegram, some influencer on Twitter~\cite{c17}, checks these data, looks at the history. All this can take a lot of time, and by the time the picture is formed in the user's head, he can miss the opportunity to earn or simply understand the picture in its entirety at the moment.
+
+In addition, signals that are collected by an ordinary user do not have a history. For example, a week ago, some signal was received, and certain actions were taken based on it, but usually it is impossible to go back and see what the data was based on, and draw conclusions for the next strategy. Lack of historical data is one of the main problems in cryptocurrency trading and in any stock market in general~\cite{c15, c16}.
+
+It turns out that three problems have been identified. The first is the lack of structure. Retail users collect data from various information channels: from sites like CoinDesk~\cite{c27}, CoinMarketCap~\cite{c12} and CryptoCompare~\cite{c23}, from channels and chats in Telegram, from influencers who charge people for access to private groups where they share signals~\cite{c2}. It is necessary to check all these data in order to get a reliable overall picture, and in the end it leads to the destructuring of the whole picture.
+
+The second is the absence of a persistent layer: the signals are not recorded in the history, it is impossible to go back and check what was the basis or other data.
+
+The third problem is the difficulty of verifying the credibility of a signal. A trader may claim to be successful and present fabricated performance figures and reviews. Without a record of earlier signals and the data on which they were based, a user cannot verify these claims before paying for access to the group~\cite{c2}.
+
+Conclusion: the first is the lack of structure, the second is the absence of a persistent layer and history, the third is the absence of a trusted and verified source of information.
+
+More about MyCoin.kz. MyCoin.kz now collects data from official suppliers: historical data, volume and, when available, activity counters for different coins. API coindesk.com~\cite{c27} is mainly used, and the already defined components in the project process this data, compare historical data and finally allow to receive some conclusions. These data can be updated with a certain frequency: once a day, once a week, maybe every hour, it's configurable.
+
+It turns out that the system has two runtime parts. The first is the Nuxt application, which serves the frontend, provides data from the database~\cite{c25} and is responsible for authorization, data storage, filling in form data, etc. The second is a pipeline that processes data and records already processed signals, historical data, metrics and other things that can be useful to people engaged in trading.
 
 \section{Aims and Objectives}
 
-The overall aim of this work is to ship a working, publicly accessible, signal-aware cryptocurrency platform aimed at the Central Asian retail audience, and to document its design and implementation in enough detail that the system could be reproduced, extended, or critically evaluated by another engineer. Cryptocurrency markets compress a wide set of problems studied in software engineering, distributed systems, and data engineering into a single domain~\cite{c22}: a single code base has to deal with rate limited external APIs, time series data of uneven quality, authentication flows that cross multiple identity providers, and a user interface that has to update close to real time. Building this kind of system end to end is therefore a useful exercise for a graduate of the 6B06102 Computer Science program, and the work was carried out in cooperation with active retail traders in Kazakhstan, so that design decisions were shaped by real user feedback rather than coming purely from the literature.
+The aim of this diploma project is to develop a platform that collects cryptocurrency data in one place~\cite{c5, c27} and allows users to check signals against the historical data on which they are based~\cite{c15, c16}.
 
-The overarching aim breaks down into several more concrete objectives:
+To achieve this aim, I set the following objectives.
 
-\begin{itemize}
-    \item \textbf{Aggregated market view.} Give users a single page that shows prices, twenty-four hour changes, and aggregated sentiment scores across a curated list of coins.
+\begin{enumerate}
+    \item Design a data pipeline that retrieves the 30 leading cryptocurrencies by circulating market capitalization in USD from CoinDesk and preserves previously stored data if a request fails~\cite{c27}.
+    \item Calculate six types of technical indicators from daily market data and retain their history, distinguishing missing values from neutral readings~\cite{c15, c16, c24}.
+    \item Present the market ranking, price charts and indicators in English, Kazakh and Russian, with additional activity counters when the provider supplies them.
+    \item Implement personal accounts, watchlists and a comparison of two to four saved coins, allowing users to decide whether to share their lists.
+    \item Evaluate the pipeline and the web application locally using a reproducible dataset, automated tests and measurements of API response times.
+\end{enumerate}
 
-    \item \textbf{Per-coin deep dive.} For every tracked coin, offer a dedicated page that surfaces technical indicators (SMA, EMA, RSI, MACD, MOM, MFI), externally computed signals (in/out variation, large transaction variation, address net growth, holder concentration variation), and social signals pulled from Twitter, Reddit, Facebook, and source code repositories.
+The user can save coins, share a watchlist, see historical data and receive signals according to various metrics, which are also based on real historical and official data~\cite{c15, c16}.
 
-    \item \textbf{User-friendly interface.} Design a navigation model and component library that makes comparing several coins straightforward, even for users with no trading background.
+The market page should show a list of coins that are stored in the database~\cite{c25} and for which there are signals, data and history. It is presented as a table with a list of coins: you can see how coins differ in capitalization and trading volume. There is also a button to save coins to favorites. From the market page, you can drop down to the coin page and see its graph, data, and metrics, as well as activity counters when the provider supplies them~\cite{c2, c17}. In addition, you can see people registered on the platform who have saved this coin in favorites and made their watchlists public. This gives the user a more complete picture and helps to form a position and opinion about a particular coin.
 
-    \item \textbf{Personal watchlist.} Let authenticated users keep a personal watchlist of coins they want to track over time.
+The coin page consists of graphs of historical data from CoinDesk~\cite{c27} or a separate CryptoCompare import~\cite{c23}, with a switch for trading volume. The chart can be switched to different periods: 7, 30 or 90 days, or the entire stored history of the coin. It is possible to see candles and how a certain metric corresponds to the price and volume of the coin at some point in history, and independently check almost all the metrics presented on the page. In addition, to the right of the interactive graphic~\cite{c28}, there is a brief overview of the SMA, MACD and RSI~10 readings and, for some coins, a description of the coin. Below, in the opened block, you can see more detailed descriptions of metrics and methodology of their calculations~\cite{c15, c16, c24}. Also, when the provider supplies these data, the page shows activity counters, for example, followers on X, formerly Twitter~\cite{c17}, subscribers on Reddit, and stars and forks on GitHub. These counters do not show the opinions of users~\cite{c2}.
 
-    \item \textbf{Streamlined login.} Offer both email/password authentication and federated login through Google~\cite{c19}, Facebook, and Twitter, so that signing up does not become a barrier to use.
+Personal functions of the logged-in user are mainly related to adding to favorites. The user can add a coin to favorites to follow it further and also see which users have saved it to a public watchlist. As a result, authorization allows the user to create his own unique position and output.
 
-    \item \textbf{Sustainable operational model.} Shape the data pipeline and database schema so the platform can run on a modest virtual machine, with total running cost low enough that a small subscription or advertising scheme could realistically cover it later on.
+The account can now be accessed in the simplest way: a session is created in Nuxt~\cite{c26}, and login is via email and password. Authorization is specially made in the simplest way so that the login happens as quickly as possible, without delay and without the need to go through additional forms. This simplicity of entry and registration was originally designed to minimize the onboarding stage.
 
-    \item \textbf{Stable feedback channel.} Wire up internal observability through Telegram notifications about pipeline runs, and keep a feedback path open through a standard support email.
-\end{itemize}
+Also, there are basic functions of the profile, for example, setting an avatar: you can upload a picture of up to 256~KiB so that it is displayed in the profile. And you can change your personal data: name and surname.
 
-The scope of the platform is deliberately limited. It is not a brokerage and does not execute trades. It does not custody assets and has no wallet feature. It does not generate proprietary machine learning signals; instead, it leans on classical technical indicators~\cite{c15, c16} and on third-party signals from the CryptoCompare service~\cite{c23}. These boundaries were drawn to keep the project within the scope of an undergraduate diploma and to keep the regulatory surface as small as possible. On coverage, the platform tracks a short, curated list of coins rather than the full universe of thousands of listings; coins are switched on through a database flag (\verb|coin_status|), so additional assets can be enabled without redeploying the application.
+Outside the scope of work, mainly trading, wallet storage and the use of Machine Learning technologies for signal processing.
 
-Development followed an iterative, feedback driven workflow. The early iterations were about getting an end to end data flow working, even when the visual layer was still rough; later iterations shifted focus to user experience, to cache and query tuning, and to testability. The GitHub organization that hosts all source code of the project is available at \url{https://github.com/mycoin-kz/}, and the thesis refers back to those repositories throughout the following chapters.
+The live catalog is designed to cover 30 coins, which are the 30 coins with the highest capitalization at the moment from the CoinDesk service~\cite{c27}.
 
 \section{Team Contributions}\label{sec:contribution}
 
-The MyCoin.kz platform was first built by a small student team during the 2023 academic year as a joint diploma project. Since then, every former teammate has individually defended their own version of the work, and the project itself has been maintained and refactored on an ongoing basis by the author of this document. By agreement with the department secretariat, this thesis is authored solely by R.~Bessimbekov; even so, the contributions described below reflect how the work was actually divided historically, so that the academic record stays honest.
+The sole author of this work is Rassul Bessimbekov. This work was brought to the stage of MVP in a team with other students of SDU in 2023.
 
 \begin{itemize}
-    \item \textbf{R.~Bessimbekov} (author of this thesis). Overall system architecture, the Django backend (\verb|backend/| repository), the JWT-based authentication module with Google, Facebook and Twitter providers, REST API design and implementation, the database schema, the entire Python data pipeline (\verb|scrape-and-aggregate-main/| repository), deployment and operations, ongoing maintenance and refactoring throughout 2024--2026, and the writing of the thesis itself. The frontend in its current form (\verb|front-v2/|) was migrated by the author from the original Vue~2 codebase to Vue~3 with TypeScript and Pinia after the team disbanded.
-
-    \item \textbf{Former teammates.} The 2023 team contributed early prototypes of the landing page, the initial Vue~2 single page application, and a first cut of the data aggregation scripts. They also took part in user testing sessions, design reviews, and exploratory work on the business model. Each of these contributors has since defended an individual diploma covering their own component and is no longer involved with the current platform.
+    \item As project manager, Hasan Basri Yigit coordinated the team's work and tracked the progress of tasks.
+    \item Abzal Kuandykov was responsible for developing the mobile client.
+    \item As UX/UI designer, Aziza Karzhaubayeva designed the screens and user flows for the MVP.
+    \item I, Rassul Bessimbekov, worked on authentication and the watchlist API in Django, connected the web client to these endpoints and configured the Vue~3 client for development and deployment.
 \end{itemize}
 
-Where the text below uses the editorial plural (``we'') it refers to the historical team and decisions made together at the time. Wherever a feature, refactor, or design choice was introduced after 2023, the singular first person or an impersonal voice is used instead.
+The MVP version in 2023 includes separate logical components: separate backend and separate frontend. The backend was written in the Django framework~\cite{c14} in Python, and the frontend was written in Vue 3~\cite{c13} without server rendering, just as a single page application, which is rendered on the client side.
+
+The update of the stack is also due to the fact that since then some standards have changed and approaches to the development of web services have been updated. This was reflected not only in the technical part: the interface was updated, used more modern approaches to the development of user interfaces, changed the font, changed the size of elements and the overall visual feeling of the product, made the design code more professional and slightly simplified the UX for an easier user experience. I removed the single sign on button~\cite{c19}.
+
+A complete redesign of the product was made. The earlier UX studies concerned the 2023 version. Since then, the technical stack has also been updated: in the current version, a monorepository is used, which includes three components: web, pipelines and db, that is, the database~\cite{c25}. This approach made it possible to simplify the assembly of the project into one repository, and thanks to this, the entire stack can be launched with literally one command. This command uses Docker Compose to run all services as Docker services. The Makefile also provides commands for Docker Compose, and the web application and pipeline each have their own Dockerfile. All this greatly facilitates assembly, delivery and overall development.
+
+Nuxt 4~\cite{c26} is currently used for the frontend and API. I did not separate the back-end and front-end, and this time it was done on purpose: last time, the back-end was quite heavy, because Django~\cite{c14} is a heavy framework in itself, and most of the work in it concerned the maintenance of API routes and data processing through the Python pipeline. In the updated version, data processing is improved, and modern approaches, which have been updated since 2023, are already used there. Using Docker Compose together with the monorepo approach allows you to combine all services into one single system and run them on the server at the same time, without the need to manually install dependencies, solve problems with the environment and raise each service separately, thereby solving the classic problem "works on my machine".
+
+In the current version, I implemented the Nuxt pages and API, the PostgreSQL migrations and the Python pipeline for importing market data and calculating indicators. I also implemented server-side sessions, watchlists, coin comparison, profiles and people search, and configured Docker Compose.
 
 \section{Thesis Outline}
 
-The rest of the document is organised as follows. Chapter~\ref{ch:A} (Literature Review) surveys the cryptocurrency market broadly, reviews the academic literature on technical analysis, social sentiment, and platform competition, and analyses the closest commercial competitors of the proposed system. Chapter~\ref{ch:B} (Design and Methodology) walks through the project methodology, the high-level architecture and data model, the reasoning behind the chosen technology stack, and the implementation of the backend, the data pipeline, and the frontend. Chapter~\ref{ch:C} (Results and Discussion) reports on the delivered functionality, the measured performance of the deployed system, and the lessons learned. The \nameref{ch:concl} chapter sums up the outcomes, lists open issues, and outlines future work.
+The remainder of this document is structured as follows.
+
+
+Chapter 2 provides a literature review, examining the cryptocurrency market as a whole~\cite{c1}. It surveys academic research on technical analysis~\cite{c15, c16}, sentiment analysis~\cite{c17, c2}, and platform competition. It also analyzes commercial products available to general users, such as Binance, Coinbase, Crypto\linebreak Pro, and CoinMarketCap~\cite{c12}. Furthermore, it outlines the distinctive features of MyCoin.kz, including periodically updated cryptocurrency data from CoinDesk~\cite{c27}, a suite of technical analysis tools, asset tracking and comparison functions, a local authorization system, and a user-friendly interface.
+
+
+Chapter 3 focuses on design and methodology. It covers the project methodology, including task organization (as implemented during the team's work in 2023), version control, the development environment, and testing. It then describes the high-level architecture and data model. The current system utilizes the Nuxt framework~\cite{c26} for the web application and API, a Python-based pipeline for processing market data and indicators, and PostgreSQL~\cite{c25} as the database. This chapter also justifies the technology choices and the local deployment topology, followed by a detailed breakdown of the implementation of the API, the data processing pipeline, and the frontend.
+
+
+Chapter 4 presents the results and a discussion thereof. It details the functional capabilities implemented in the current interface, the results of local validation for the data processing pipeline, API latency metrics, and the outcomes of automated testing. The discussion section addresses which aspects have been simplified following the system redesign, which tasks remain unaddressed, and which initial objectives were ultimately abandoned.
+
+
+The conclusion summarizes the work, identifies unresolved issues, and outlines potential directions for the future development of the project.

@@ -1,75 +1,43 @@
-\chapter{Literature Review}\label{ch:A}
+\chapter{Literature Review}\label{ch: A}
 
 \section{Analysis of Previous Work}
 
-Cryptocurrencies are digital bearer assets whose ownership records are stored on distributed ledgers and whose transactions are validated through cryptographic protocols rather than through centralized intermediaries~\cite{c1, c3}. The class is heterogeneous: it includes proof-of-work coins such as Bitcoin~\cite{c3}, smart-contract platforms such as Ethereum, governance and utility tokens issued on top of those platforms, and a long tail of meme assets whose value reflects social attention more than any technical property~\cite{c11}. From the point of view of a platform builder, three properties of the domain matter more than the underlying cryptography. First, prices are quoted continuously and globally; a useful product cannot rely on end-of-day data only. Second, public sentiment is an unusually strong predictor of short term price movements~\cite{c17, c2}, so social media is a first-class data source rather than a decorative element. Third, market structure is asymmetric: a handful of centralized exchanges supply most of the liquidity~\cite{c9}, which means that depending on a single venue creates a single point of failure for any analytics product built on top of it.
+Cryptocurrency is a digital asset whose security is enhanced by the fact that transactions are confirmed applying cryptographic algorithms and distributed across a blockchain network~\cite{c1, c3}.
 
-A trading signal is a structured suggestion to enter, exit, or modify a position. The literature describes three broad ways in which such signals are derived, and a serious platform usually has to combine all three rather than pick one.
+For this type of product, continuous price data, social sentiment, and exchange concentration are necessary and core and foundational and critical and vital, as these aspects directly influence market sentiment~\cite{c17, c2, c9}. The product is extremely dependent on the level of public engagement, trust, and the volume of investment; all of which are decisive aspects in determining its last market price. Like stocks and alternative assets found in the financial markets, cryptocurrency is an investment product; nevertheless, it differs from several another assets due to its high volatility and, thus, its high potential for profit~\cite{c4}.
+
+There is a vast number of coins in circulation; covering into the thousands or even tens of thousands. People use cryptocurrencies not just for short-term profit-seeking but additionally as long-term investments. The nature of this usage often depends on what backs a specific and precise coin. Theoretically, any individual can launch their own coin and put it into circulation~\cite{c11}. The genuine query, however, is the extent to which people will trust it, how several will actually purchase and employ it, and how these various aspects will interact to shape its price in the genuine market~\cite{c6, c7}.
+
+In general, there are three primary kinds of signals: pragmatic analysis, on-chain analysis, and sentiment analysis.
 
 \begin{itemize}
-    \item \textbf{Technical analysis.} Signals are derived from historical price and volume. Classical references describe oscillators, moving averages, and pattern recognition methods that have been used by traders since long before digital assets existed~\cite{c15, c16}. The platform in this thesis relies on the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these are computed using TA-Lib~\cite{c24}, an open source implementation of the same indicators used in Bloomberg terminals.
+       \item \textbf{Technical analysis} entails signals derived directly from past price and volume data, which are then processed into mixed and heterogeneous and distinct and varied metrics; similar as moving averages or pattern-recognition indicators~\cite{c15, c16}. The platform described in this work uses the Simple Moving Average (SMA), Exponential Moving Average (EMA), Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), Momentum (MOM), and Money Flow Index (MFI). All of these metrics are calculated employing the open-source library TA-Lib~\cite{c24}. This is the identical implementation used in the professional-grade charts depended upon by real traders.
 
-    \item \textbf{On-chain analysis.} Signals are derived from the public ledger itself: address growth, transaction concentration, large transfer activity, and so on. These signals are not available for free-form computation by an undergraduate diploma project because they require either a full archive node or a paid analytics provider. We therefore consume them through CryptoCompare's IntoTheBlock integration~\cite{c23} and store them in our own database for joint analysis with technical and social signals.
+       \item \textbf{On-chain analysis} necessitates examining data recorded directly on the blockchain. For instance, if a large number of people initiate selling Bitcoin simultaneously, it may suggest an impending market downturn; a development that can serve as an explicit and defined signal. Conversely, if innumerable individuals start moving Bitcoin into individual wallets over a definite period, it could indicate an objective to hold the asset for the long term; this, too, can provide relevant and substantial signals~\cite{c3}.
 
-    \item \textbf{Sentiment analysis.} Signals are derived from public discussion. Bollen, Mao, and Zeng~\cite{c17} showed that Twitter mood time series can predict daily moves of the Dow Jones Industrial Average with accuracy substantially above chance. Cryptocurrency markets are even more susceptible to this effect, because a much larger fraction of trades is driven by retail investors who form opinions on social media~\cite{c2, c5}.
+       \item \textbf{Sentiment analysis} is established on public viewpoint; primarily discussions taking place on social media platforms like Twitter or Reddit. The premise is that these spaces are frequented by coin and asset holders, and their conversations can offer insight into market behavior. By gathering data from related platforms, one can anticipate market trends over a given timeframe and, thus, derive actionable signals~\cite{c17, c2, c5}.
 \end{itemize}
-
-Beyond these classical families, more recent work has explored non-linear and topological descriptors of price series, for example through ordinal partition networks~\cite{c10}; such techniques are outside the scope of this thesis but inform the future-work directions discussed in the conclusion.
-
-Several authors have also analysed the cryptocurrency platform market from an economic perspective. Gandal and Halaburda~\cite{c6} model the competitive dynamics among early cryptocurrencies. Sockin and Xiong~\cite{c7} develop a model of cryptocurrencies as platforms with network externalities. Campajola et al.~\cite{c9} document the empirical centralisation of trading volume on a small number of venues. Together these works support a practical observation that drives the design of MyCoin.kz: the market has high concentration on the venue side, which means that price feeds are abundant and can be obtained from aggregators rather than from individual exchanges, while it is highly fragmented on the user-facing side, where most retail traders combine an exchange app, a price tracker, and one or more social media channels. That fragmentation is the opportunity the platform tries to capture.
 
 \section{Existing Cryptocurrency Platforms}
 
-To understand where MyCoin.kz could be distinct, the team performed a structured comparison of four widely used platforms during the initial design phase. Each was assessed against a set of criteria: data freshness, breadth of indicators, watchlist support, login experience, language coverage, and onboarding friction for retail Kazakhstani users.
+There are multiple essential platforms where users can view recorded cryptocurrency data, commerce assets, and perform an expansive range of another actions. Key examples include Binance, Coinbase, CryptoPro, and CoinMarketCap~\cite{c12}. MyCoin.kz differs from these, primarily in conditions of its target audience and product positioning.
 
-\begin{enumerate}
-    \item \textbf{Binance.} Binance is the world's largest cryptocurrency exchange by spot volume~\cite{c9}. It exposes a deep set of charting tools and real time order book data, but its primary intended user is an advanced trader. The interface is dense, defaults are aggressive, and the onboarding flow is overwhelming for newcomers. Russian and Kazakh localisation exists but is uneven.
+For instance, while Binance is the largest crypto platform by trading volume~\cite{c9}, it does not provide direct signals or metrics that allow for immediate, functional and pragmatic insights. Viewed exactly as a data platform, Binance is helpful for obtaining raw data, but it necessitates further analysis.
 
-    \item \textbf{Coinbase.} Coinbase is one of the largest US-based exchanges and offers a particularly clean onboarding flow. Its product, however, is primarily oriented around buying, selling, and custodying assets~\cite{c8}; price-tracking and signal features are secondary. From a Kazakhstani user's perspective the regulatory access to Coinbase is also limited, which constrains its practical usefulness in the target market.
+Other platforms are largely established in the United States and geared toward a U.S. audience; they often lack accessible web-based interfaces, making the first entry and onboarding process more complex and intricate. CryptoPro, for case, is “mobile-first”; it features a neat and uncluttered interface and consistent and responsible real-time pricing, but it lacks built-in signal analysis and is a closed-source application. Coinbase is designed for the American market~\cite{c8}, and regulatory restrictions restrict entry from Kazakhstan, which diminishes its reasonable utility for users in our region. For someone just entering the cryptocurrency market; someone attempting to navigate the space and in need of advice, direction, or signals; it is extremely simple and straightforward to get lost on these platforms. This is a gap that these existing platforms either fail to address or address inadequately.
 
-    \item \textbf{Crypto Pro.} Crypto Pro is a mobile-first price tracker. It offers a clean interface and reliable real time prices, but lacks integrated signal analysis and is closed source, which limits academic use.
-
-    \item \textbf{CoinMarketCap.} CoinMarketCap is the de-facto reference for cryptocurrency listings and aggregate metrics~\cite{c12}. Its catalogue depth is unmatched, but its information density is overwhelming for a non-technical user, the interface is in English first, and there is no native concept of a personalised, recurring decision support flow.
-\end{enumerate}
-
-The conclusion drawn from this comparison is that none of the existing platforms simultaneously addresses three constraints that matter for the target audience: locality (Russian and Kazakh language, references to local payment habits), focus on decision support (signals first, charts second), and a low entry barrier (federated login, no installation required). MyCoin.kz is positioned to occupy this gap.
+MyCoin.kz are specifically designed to meet this need for a nearby audience; Russian and Kazakh speakers within the CIS, with a primary focus on users in Kazakhstan. It offers admittance to standard market indicators while guaranteeing an integrated and uninterrupted, speedy onboarding process, allowing users to get initiated and start analyzing metrics the instance they come on the platform.
 
 \section{Differentiating Features of the Proposed Platform}
 
-Building on the comparative analysis above, the platform is designed around five differentiating features.
+The live ranking is generated by periodically fetching a list of coins from CoinDesk~\cite{c27}; historical daily data is retrieved from the same source, and charts are rendered using Lightweight Charts~\cite{c28}.
 
-\subsection{Up-to-date Cryptocurrency Data}
+Indicators and signals on each coin's page are calculated locally via Python pipelines. Raw historical data is pulled from external API providers, while the specific metrics and signals are computed by custom scripts~\cite{c24}.
 
-The platform ingests daily OHLCV (open, high, low, close, volume) data through the CryptoCompare API~\cite{c23} for every coin whose \verb|coin_status| flag is enabled in the database. The data is stored in a dedicated table (\verb|cryptocompare_daily_ohlcv|) and consumed by the technical-indicator stage to compute new metric values. The frontend reads aggregated views of this data through the Django REST backend and renders price charts using ApexCharts. In addition to current prices, the platform retains historical OHLCV so that price evolution can be plotted over time and a recent move can be compared against the medium-term behaviour of the same coin.
+Most of these are technical indicators—such as SMA, EMA, RSI, and others—which compare short-term fluctuations against long-term trends~\cite{c15, c16}. The number appended to an indicator's name denotes the time period: for instance, "10" indicates that the metric is calculated based on the last 10 days, while "50" refers to the last 50 days. This allows users to assess a coin's performance over both short and long horizons, based on its historical behavior.
 
-\subsection{Comprehensive Signals Stack}
+The watchlist feature enables users to compare percentage changes in closing prices across two to four saved coins, helping them evaluate investment potential when choosing between one asset and another.
 
-The signals stack is the most distinctive feature of the platform. It exposes three families of signals on a single screen, which traders would normally need at least two or three different tools to obtain:
+Authentication is handled via a simple session-based system: once a user registers and logs in, a session token is stored in an HTTP-only browser cookie. All passwords are hashed before being saved to the database~\cite{c25}, and the cookies include a defined session expiration time.
 
-\begin{itemize}
-    \item \textbf{Technical indicators.} SMA and EMA crossovers, RSI and MFI extreme readings, MACD line versus signal line, and momentum direction.
-    \item \textbf{On-chain signals.} \verb|inOutVar|, \verb|largetxsVar|, \verb|addressesNetGrowth|, and \verb|concentrationVar| from CryptoCompare's IntoTheBlock integration.
-    \item \textbf{Social signals.} Aggregated metrics from Twitter, Reddit, Facebook, and source code repository activity. For each social source the platform stores a raw point score and computes its percentile within the population of tracked coins.
-\end{itemize}
-
-The aggregation logic combines all three families into a per-coin summary that includes counts of bullish, bearish, and neutral signals, and a global \verb|total_perc| that summarizes the overall ``health'' of the coin's ecosystem.
-
-\subsection{Watchlist}
-
-The watchlist feature lets an authenticated user pin a subset of coins for fast access. The watchlist is stored in a dedicated relational table (\verb|main_module.Watchlist|) keyed by user and token symbol, so that the same coin cannot be added twice. Watchlist entries are joined with the master \verb|Token| table at read time to produce a hydrated summary view, which is what the frontend renders. The watchlist is designed to be the entry point for repeat users; in practice, almost all sessions started from the watchlist page during the user testing phase.
-
-\subsection{Streamlined Login}
-
-A streamlined login flow is critical for a project that targets users with no prior cryptocurrency background. The platform supports three authentication options:
-
-\begin{itemize}
-    \item Local registration with email and password, backed by Django REST framework's built-in token system and reinforced with JWT~\cite{c18, c14}.
-    \item Federated login with Google, both for web browsers (authorization code flow) and for mobile clients (ID token flow). The corresponding logic is implemented in the \verb|GoogleLoginAdapter| class in \verb|auth_module/views.py|.
-    \item Federated login with Facebook and Twitter through django-allauth and dj-rest-auth.
-\end{itemize}
-
-All federated providers comply with OAuth~2.0~\cite{c19}. The platform persists no provider credentials beyond the access tokens needed to identify the user and never stores the password of the federated identity.
-
-\subsection{User Friendly Interface}
-
-The frontend is built with Vue~3 and Pinia. It uses a layout system that distinguishes between an authentication layout and a main application layout, and a component library that encapsulates the cards, tables, and form controls used throughout the application. Visual data is rendered with ApexCharts. Internationalisation hooks are in place for Russian and English, with Kazakh planned as the next addition. Beyond visual polish, ``user friendly'' here also means a low cognitive load: the dashboards present a small number of headline metrics rather than the full raw signal stack, and the deeper signal information is revealed progressively as the user navigates from the feed to an individual coin page.
+The platform supports three languages: English, Russian, and Kazakh. It also offers a toggle between light and dark modes, with light mode as the default and the user's choice saved in a cookie.

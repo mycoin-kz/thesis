@@ -1,49 +1,50 @@
 \chapter{Operational Environment and Configuration}\label{app:B}
 
-\section{Backend Runtime}
+\section{Documented Runtime}
 
 \begin{itemize}
-    \item Operating system: Ubuntu 22.04 LTS on a DigitalOcean Basic Droplet.
-    \item Python: 3.9; managed through a local virtualenv (\verb|venv/|).
-    \item Application server: Gunicorn fronted by Nginx for TLS termination.
-    \item Database: PostgreSQL~14, hosted on the same droplet for cost reasons.
+    \item Orchestration: Docker Compose, with PostgreSQL~16.11, Python~3.12.8, and Node.js~22.22.3 images named in the repository README.
+    \item Web process: Nuxt~4 / Nitro, listening on port~3000.
+    \item Pipeline worker: \verb|python -m mycoin_pipeline market-worker|.
+    \item Database: PostgreSQL, timezone UTC, schema applied only by the migrate command.
+    \item Quote currency: USD.
 \end{itemize}
 
-\section{Environment Variables Consumed by the Backend}
+The verification run for this thesis used the same application sources with a local PostgreSQL~16 instance, because Docker was not available in that environment.
 
-The Django backend reads its configuration through \verb|python-decouple|. The most important variables are:
+\section{Environment Variables}
+
+The example environment file lists:
 
 \begin{itemize}
-    \item \verb|DJANGO_SECRET_KEY| --- secret key used for cryptographic signing.
-    \item \verb|DEBUG| --- toggled off in production.
-    \item \verb|HOSTS| --- whitelist of allowed hosts, space separated.
-    \item \verb|DATABASE_URL| --- PostgreSQL connection string; defaults to a local SQLite file in development.
-    \item \verb|GOOGLE_CLIENT_ID|, \verb|GOOGLE_SECRET_KEY|, \verb|GOOGLE_REDIRECT_URI|, \verb|GOOGLE_FRONTEND_REDIRECT| --- Google OAuth credentials.
-    \item \verb|FRONTEND_URL| --- callback URL of the frontend, used for the OAuth code flow.
-    \item \verb|EMAIL_HOST|, \verb|EMAIL_PORT|, \verb|EMAIL_HOST_USER|, \verb|EMAIL_HOST_PASSWORD|, \verb|EMAIL_USE_TLS| --- SMTP configuration for password reset emails.
-    \item \verb|CSRF_TRUSTED_ORIGINS| --- list of origins trusted for unsafe HTTP methods.
+    \item \verb|DATABASE_URL|, \verb|NUXT_DATABASE_URL| --- PostgreSQL URLs for processes started outside Compose.
+    \item \verb|COINDESK_API_KEY|, \verb|COINDESK_API_BASE| --- CoinDesk Data API credentials and base URL.
+    \item \verb|CC_API_KEY|, \verb|CC_API_BASE| --- CryptoCompare Min API credentials; also used as a fallback market key.
+    \item \verb|MARKET_REFRESH_SECONDS| --- worker interval, default 3600, minimum 60.
+    \item HTTP timeout and retry settings for outbound provider calls.
+    \item \verb|SESSION_SECURE| --- cookie \verb|Secure| flag; false for local HTTP.
+    \item \verb|QUOTE_CURRENCY| --- currently USD.
+    \item \verb|NUXT_DEMO_DATA_ENABLED| --- enables \verb|?mode=demo| on a test instance.
 \end{itemize}
 
-\section{Environment Variables Consumed by the Pipeline}
-
-The data pipeline reads:
+\section{Compose Services}
 
 \begin{itemize}
-    \item \verb|CC_API_KEY| --- CryptoCompare API key.
-    \item Database connection parameters used by the local \verb|sqlfunctions.py| helpers (host, port, database, user, password). In production these are sourced from the same secrets store as the backend; the committed defaults are for local development only.
-    \item \verb|TELEGRAM_BOT_TOKEN| and \verb|TELEGRAM_CHAT_ID| --- credentials for the Telegram notification helper used to report pipeline progress.
+    \item \verb|db| --- PostgreSQL.
+    \item \verb|migrate| --- applies SQL migrations and exits.
+    \item \verb|web| --- Nuxt production image, or a development override with hot reload.
+    \item \verb|market-worker| --- scheduled CoinDesk refresh.
+    \item \verb|worker| --- one-off pipeline commands, tools profile.
 \end{itemize}
 
-\section{Cron Schedule}
+A typical local start is \verb|make dev| or \verb|docker compose up -d| after copying \verb|.env.example| to \verb|.env|.
 
-A single cron entry on the droplet invokes the pipeline once per day:
+\section{Pipeline Commands Used in Verification}
 
 \begin{verbatim}
-0 4 * * * cd /opt/scrape-and-aggregate && /opt/venv/bin/python main.py
+python -m mycoin_pipeline migrate
+python -m mycoin_pipeline demo
+python -m mycoin_pipeline indicators
 \end{verbatim}
 
-The weekly social-data stage is gated inside \verb|main.py| through a check on the current day of the week (Wednesday), so a single daily cron entry is sufficient.
-
-\section{Frontend Deployment}
-
-The frontend bundle is produced by \verb|npm run build| and published to Netlify, which provides CDN distribution, automatic HTTPS certificates through Let's Encrypt, and per-pull-request preview URLs that were used heavily during the design iterations described in Chapter~\ref{ch:B}.
+A live refresh is \verb|python -m mycoin_pipeline refresh-market| and requires an API key.
