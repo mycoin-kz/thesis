@@ -28,7 +28,7 @@ In Figure~\ref{fig:ui_market_search}, I entered \texttt{eth} in the search field
 The same list can be sorted according to which coins gained or lost the most in price. Selecting the name of a coin opens its chart and technical indicators. To save the coin, a registered user can click the star in the same row after signing in.
 
 \newpage
-Figure~\ref{fig:ui_market_mobile} shows how the same table fits on a mobile screen. The values for each coin occupy several lines, so the user can see the symbol, price and daily change together. The market summary and the search field remain above the list.
+Figure~\ref{fig:ui_market_mobile} demonstrates fitting the same table to a mobile device. Each coin occupies multiple lines allowing the user to view the symbol along with the price and daily change. The search box and market summary are above the table.
 
 \begin{figure}[H]
     \centering
@@ -38,7 +38,7 @@ Figure~\ref{fig:ui_market_mobile} shows how the same table fits on a mobile scre
 \end{figure}
 
 \newpage
-Once I logged in, I added BTC, ETH and SOL to my watchlist. In Figure~\ref{fig:ui_market_dark}, the stars next to these three coins are filled in. The fourth coin, XRP, still appears on the market page with an empty star. This explains why the watchlist shown later contains three of the four coins available in this example.
+After I logged in, I also added BTC, ETH and SOL to my watchlist. You can see the stars for these three coins filled in in Figure~\ref{fig:ui_market_dark}. XRP is still on the marketplace but has an empty star. This is the reason there are only three of the four coins from this example present in the watchlist later.
 
 \begin{figure}[H]
     \centering
@@ -47,10 +47,10 @@ Once I logged in, I added BTC, ETH and SOL to my watchlist. In Figure~\ref{fig:u
     \label{fig:ui_market_dark}
 \end{figure}
 
-The language and theme can be changed separately in the header. For instance, I switched to the dark theme here and kept English as the interface language. I used English throughout the screenshots so that the same controls could be identified across pages. Section~\ref{sec:automated_tests} covers the checks of language selection and page rendering in English, Kazakh and Russian.
+I changed the theme while leaving the language unchanged in the header. Here I changed to the dark theme while keeping English as the user interface language. I used English in all the screenshots to enable the same controls to be identified between screens. Section~\ref{sec:automated_tests} covers the checks of language selection and page rendering in English, Kazakh and Russian.
 
 \newpage
-For the example in Figure~\ref{fig:ui_coin_btc}, I opened BTC and selected a period of 30 days. The chart displays daily candles, trading volume and two simple moving averages. One of them covers 50 days, even though only 30 days are visible on the screen. This is possible because the pipeline uses the price history stored in the database, including the days preceding the selected period. The user can also select 7 days, 90 days or the entire stored history.
+In the example in Figure~\ref{fig:ui_coin_btc} I chose BTC and 30 days as the period. I can see a daily candle chart, two simple moving averages, trading volume and 50 days of price data. Even though only 30 days are displayed on the chart, there are also days before the chosen number stored in the database via the pipeline using the history of prices. 30 days, 90 days or all the available data may also be chosen.
 
 \begin{figure}[H]
     \centering
@@ -176,13 +176,11 @@ The status request had the lowest median response time (2.7~ms), while the catal
 
 \subsection{Automated Tests}\label{sec:automated_tests}
 
-I used a separate database, \verb|mycoin_test|, for the pipeline tests. All 20 tests passed. In addition to checking that a repeated import leaves the number of candles unchanged and that a failed indicator write is rolled back, I checked what happens if the provider returns an incomplete ranking. For this purpose, the test supplied the worker with the same 30 assets twice and then removed one asset from the simulated response. The worker rejected the list of 29 assets. When the test queried PostgreSQL again, it retrieved all 30 entries in their original order. This made it possible to verify the behavior of the worker without connecting to CoinDesk.
+For the pipeline tests, I used a test database called \verb|mycoin_test|. All 20 tests passed. I also added a test to verify that if an incomplete ranking is returned by the provider, the worker rejects this list (by providing the same 30 assets twice to the worker then removing one asset from the mock response, the worker did reject the list of 29 assets). I also verified that the number of candles is not changed with a re-import and that a rejected write of an indicator is backed out. This allowed me to verify the functionality of the worker without needing to connect to CoinDesk. I also passed 6 out of 9 of the Node.js tests locally. These tests included: default list, logging in and accessing single watchlists, selecting dates and computing percentage changes to compare, and the ability to select language and to use server side in all three languages and view avatars.
 
-Of the nine Node.js tests, six passed in the local environment. These covered the default catalog, login and access to individual watchlists, the choice of dates and calculation of percentage changes for comparison, language selection, server-side rendering in all three languages and access to avatars.
+For the watchlist test, I utilized two users. For the first user, I added BTC twice and then asked for the watchlist twice using the same session cookie. In both results, there was one listing for BTC in the watchlist. For the second user, I started with an empty watchlist. Adding ETH under the second account left the first account's watchlist unchanged, with BTC as its only entry. An attempt to retrieve a watchlist without a session resulted in HTTP~401.
 
-For the watchlist test, I used two accounts. The test added BTC twice under the first account and requested the watchlist twice using the same session cookie. On both occasions, the list contained a single entry for BTC. The second account initially had an empty list. Adding ETH under the second account left the first account's watchlist unchanged, with BTC as its only entry. An attempt to retrieve a watchlist without a session resulted in HTTP~401.
-
-The remaining three tests were skipped because of the configuration of the local instance. One required access to the demo dataset through the API. The other two required a complete live ranking of 30 coins and the setting \verb|EXPECT_LIVE_MARKET=1|. One checks the ranking and the corresponding candle history. The other checks whether a user appears in People search when watchlist sharing is enabled and disappears when it is disabled.
+The other three tests were skipped due to the local instance setup. One uses the API to access the example data. The final two need a live ranking of all 30 coins and the value \verb|EXPECT_LIVE_MARKET=1|. One tests the ranking and the candle data for that ranking. The final tests, with watchlist sharing enabled, confirm that a user will show up in the People search when added to a watchlist and not when watchlist sharing is disabled.
 
 \clearpage
 \section{Discussion}

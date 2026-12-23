@@ -32,9 +32,9 @@ The project consists of three components: a web component, a data pipeline, and 
     \label{fig:architecture}
 \end{figure}
 
-The pipeline operates outside the web process, which facilitates a more efficient approach to data ingestion and processing, while keeping these tasks decoupled from the main application. This is a common pattern in production environments; for instance, many analytics and data-driven services employ independent workers that collect data from various sources and store it in a database, which the frontend then accesses to display information to users.
+Having the pipeline separate from the web app allows for more efficient data clean-up and consumption because data processing and consumption can be separated from the main program. This architecture is also used in many production programs. Data and analytics programs typically use separate processes that gather data from many different sources and insert it into a database. The front end will then retrieve this data to show to users.
 
-{\raggedright The PostgreSQL database currently contains several tables---\verb|coins|, \verb|market_snapshot|, \verb|candles|, \verb|indicator_points|, \verb|users|, \verb|sessions|, \verb|watchlist_items|, \verb|user_avatars|, \verb|external_metrics|, and \verb|pipeline_runs|---all of which are defined in the \verb|db/migrations| directory. These migrations are versioned, applied in filename order, and are written in raw SQL. I deliberately chose not to use an ORM to avoid potential conflicts between the ORM's schema management and the Python-based data pipelines.\par}
+{\raggedright Currently, our PostgreSQL database has the following tables: \verb|coins|, \verb|market_snapshot|, \verb|candles|, \verb|indicator_points|, \verb|users|, \verb|sessions|, \verb|watchlist_items|, \verb|user_avatars|, \verb|external_metrics|, and \verb|pipeline_runs|. All of these are outlined in our \verb|db/migrations| folder. These migrations are versioned, applied in filename order, and are written in raw SQL. I deliberately chose not to use an ORM to avoid potential conflicts between the ORM's schema management and the Python-based data pipelines.\par}
 
 \noindent The schema is centered on \verb|coins|. Other tables either describe one aspect of a coin (snapshot, candles, indicators, external metrics) or link a coin to a user (watchlist).
 
@@ -55,13 +55,13 @@ The pipeline operates outside the web process, which facilitates a more efficien
     \label{fig:schema}
 \end{figure}
 
-Instead of using a separate Vue application alongside Django, I opted for Nuxt~\cite{c26, c13, c14}. Given the nature of the project, it makes more sense to keep the web components together as a monolith, especially since the primary computational load is handled by the Python pipelines. If a pipeline fails—for example, if a service becomes unavailable or a database write operation does not complete successfully—the web application remains operational. While it may display slightly outdated data, this is a deliberate trade-off made in favor of system stability. Furthermore, from an API perspective, it is advantageous for the contracts between the frontend and backend to be defined within a unified framework. In our case, that means using TypeScript.
+Instead of using a separate Vue application alongside Django, I opted for Nuxt~\cite{c26, c13, c14}. Given the nature of the project, it makes more sense to keep the web components together as a monolith, especially since the primary computational load is handled by the Python pipelines. The application itself stays up always. If a database write fails, or a service is unavailable, you will see slightly out of date information, but the trade off is stability of the application itself instead of functionality. Furthermore, from an API perspective, it is advantageous for the contracts between the frontend and backend to be defined within a unified framework. In our case, that means using TypeScript.
 Shared modules under \verb|web/shared/| define the catalog, candle, indicator, watchlist, and profile types used by both the pages and the Nitro handlers.
 
 Charts use Lightweight Charts~5.4.0~\cite{c28}. Icons come from Lucide and local SVG assets.
 Instead of JSON Web Tokens (JWTs)~\cite{c18}, I've opted for server-side sessions. For the scope of this project, server-side sessions are a much better fit: they are easy to manage and eliminate the need for manual token validation—thereby removing a significant amount of manual work that previously had to be handled on both the backend and the frontend.
 
-Unlike the previous version of the project, I've decided to make the API routes for metrics and individual coins public~\cite{c21}. There is no requirement to hide the underlying database behind an authorization layer for the purposes of this project. Authorization is now reserved exclusively for features that genuinely necessitate it—such as managing a personal watchlist and editing a profile. In other words, there are clear, defined boundaries. The data itself is not intentionally hidden behind an authorization wall, as this project is primarily research-oriented rather than commercial.
+Unlike the previous version of the project, I've decided to make the API routes for metrics and individual coins public~\cite{c21}. For this implementation there is no need to hide the database using an authorization system. Currently, authorization is only used in editing a profile and managing a individual watchlist because these features actually need authorization. Essentially, there are known limitations. For this project mostly being a research project, hiding the data behind an authorization system is not needed.
 
 \subsubsection{HTTP API style}
 
@@ -116,7 +116,7 @@ The sequence in Figure~\ref{fig:watchlist_uml} illustrates what happens when a l
     \label{fig:watchlist_uml}
 \end{figure}
 
-I used the same session check for editing a profile. For instance, only the owner can replace or delete the profile picture and decide whether to make the watchlist public. When someone searches for a coin on the People page, the query joins the matching watchlist entries with the accounts of users who have enabled sharing. The result includes their names, the corresponding coins and an avatar URL if available. The email address is used for the account and is omitted from the public profile.
+I used the session check for editing the profile. Only the user can delete or replace the profile picture or choose to make the watchlist public. Searching for a coin on the People page will match the search to items on the watchlist and then connect to the accounts of people who have chosen to share information. These people will be listed by name, along with the coins and an avatar URL (if present) and the email is used for the account but is not displayed on the public information.
 
 \FloatBarrier
 \subsection{Data Aggregation Pipeline}
